@@ -1,0 +1,18 @@
+package com.moneyinpolitics.webofpolitics.repository;
+
+import java.util.List;
+
+/**
+ * Repository: Politician data access for search and details (Neo4j)
+ */
+public interface PoliticianRepository {
+    /**
+     * Search politicians by name or constituency
+     */
+    List<PoliticianSummary> findByPartialNameOrConstituency(String query);
+    
+    /**
+     * Get politician by unique ID
+     */
+    PoliticianSummary findById(String id);
+}

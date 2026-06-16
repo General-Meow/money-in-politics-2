@@ -1,0 +1,47 @@
+/* 
+ * The Web of Politics - Global Styles
+ * Responsive design with mobile-first approach (FR14, NFR5)
+ */
+
+:root {
+  --color-primary: #2563eb;
+  --color-secondary: #7c3aed;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-dark: #1f2937;
+  --color-light: #f3f4f6;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background-color: var(--color-light);
+  color: var(--color-dark);
+  line-height: 1.6;
+}
+
+/* Mobile-first responsive utilities */
+@media (max-width: 768px) {
+  .mobile-hidden { display: none !important; }
+  
+  /* Touch-friendly tap targets (NFR5, UX-DR4) */
+  button, a, input[type="text"], input[type="search"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Graph visualization container */
+#graph-container {
+  width: 100%;
+  height: calc(100vh - 60px);
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}

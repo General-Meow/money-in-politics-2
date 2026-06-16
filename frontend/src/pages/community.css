@@ -1,0 +1,17 @@
+/* Community Submissions Page Styles */
+
+.submission-list {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.submission-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.submission-item.flagged {
+  border-left: 4px solid #ef4444;
+}

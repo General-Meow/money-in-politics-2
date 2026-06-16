@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # Neo4j Graph Database (relationships storage)
+  neo4j:
+    image: neo4j:5.10
+    container_name: web-of-politics-neo4j
+    ports:
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_dbms_memdump=false
+    volumes:
+      - neo4j_data:/data
+      - neo4j_import:/import
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'Ready' /tmp/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # PostgreSQL for transactional data
+  postgres:
+    image: postgres:16
+    container_name: web-of-politics-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: web_of_politics
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis for caching (NFR1)
+  redis:
+    image: redis:7-alpine
+    container_name: web-of-politics-redis
+    ports:
+      - "6379:6379"
+
+  # Backend Java Spring Boot service
+  backend:
+    build:
+      context: ./backend-java/graph-core
+      dockerfile: Dockerfile
+      target: final-stage
+    container_name: web-of-politics-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/web_of_politics
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_NEOMDB_URI: bolt://neo4j:7687
+    depends_on:
+      - neo4j
+      - postgres
+    volumes:
+      - ./backend-java/graph-core:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend React application (static served by backend or nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: web-of-politics-frontend
+    depends_on:
+      - backend
+
+volumes:
+  neo4j_data:
+  postgres_data:

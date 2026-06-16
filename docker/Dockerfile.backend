@@ -1,0 +1,15 @@
+# ===================================================================
+# The Web of Politics Backend - Multi-stage Dockerfile
+# ===================================================================
+
+FROM maven:3.9-eclipse-temurin-17 AS build-stage
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-alpine AS final-stage
+WORKDIR /app
+COPY --from=build-stage /app/target/web-of-politics-backend.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

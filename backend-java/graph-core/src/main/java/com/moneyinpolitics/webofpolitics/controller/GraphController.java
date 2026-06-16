@@ -1,0 +1,65 @@
+package com.moneyinpolitics.webofpolitics.controller;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Graph Exploration Controller - Handles network visualization APIs (FR4, FR5)
+ */
+@RestController
+@RequestMapping("/api/graph")
+@CrossOrigin(origins = "*")
+public class GraphController {
+    
+    @GetMapping("/explore/{centerNode}")
+    public ResponseEntity<?> exploreGraph(@PathVariable String centerNode) {
+        // Story 2.1 - Advanced Graph Exploration with Pan/Zoom
+        return ResponseEntity.ok("{\"status\": \"graph loaded\", \"nodes\": 0}");
+    }
+
+    @GetMapping("/timeline")
+    public ResponseEntity<?> getTimelineData(@RequestParam(required = false) String startDate,
+                                             @RequestParam(required = false) String endDate) {
+        // Story 2.2 - Historical Timeline Slider
+        return ResponseEntity.ok("{\"status\": \"timeline data ready\"}");
+    }
+
+    @GetMapping("/export/snapshot")
+    public ResponseEntity<?> exportGraphSnapshot(@RequestParam String format, 
+                                                 @RequestParam(required = false) Boolean withFilters) {
+        // Story 2.3 - Export Graph Snapshots as JSON/GDV Formats
+        return ResponseEntity.ok("{\"status\": \"snapshot exported\"}");
+    }
+
+    @GetMapping("/export/relationships")
+    public ResponseEntity<?> exportRelationships(@RequestParam String format, 
+                                                  @RequestParam String entityIds) {
+        // Story 2.4 - Download Relationship Lists for Articles/Research
+        return ResponseEntity.ok("{\"status\": \"relationship list exported\"}");
+    }
+
+    @GetMapping("/pathfind")
+    public ResponseEntity<?> findPathBetweenEntities(@RequestParam String source, 
+                                                      @RequestParam String target,
+                                                      @RequestParam(defaultValue = "3") int hopLimit) {
+        // Story 2.6 - Entity-to-Entity Pathfinding Tool
+        return ResponseEntity.ok("{\"status\": \"path search initiated\"}");
+    }
+
+    @GetMapping("/filters")
+    public ResponseEntity<?> applyFilters(@RequestParam(required = false) String entityType,
+                                          @RequestParam(required = false) String startDate,
+                                          @RequestParam(required = false) String endDate) {
+        // Story 2.7 - Filter and Search by Entity Type
+        return ResponseEntity.ok("{\"status\": \"filters applied\"}");
+    }
+
+    @GetMapping("/export/journalist")
+    public ResponseEntity<?> exportForPublication(@RequestParam String format,
+                                                  @RequestParam(required = false) String entityType) {
+        // Story 2.8 - Export for Journalistic Use
+        return ResponseEntity.ok("{\"status\": \"publication package prepared\"}");
+    }
+}

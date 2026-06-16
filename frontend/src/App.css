@@ -1,0 +1,41 @@
+/* 
+ * App-level styles for responsive layout (UX-DR4)
+ */
+
+.app-container {
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+h1 { font-size: 2rem; margin-bottom: 1rem; }
+h2 { font-size: 1.5rem; margin: 1.5rem 0 0.5rem; }
+h3 { font-size: 1.25rem; margin: 1rem 0 0.5rem; }
+
+.subtitle { color: #6b7280; margin-bottom: 1.5rem; }
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.btn-primary:hover { background-color: #1d4ed8; }
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .app-container { padding: 0.75rem; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+}

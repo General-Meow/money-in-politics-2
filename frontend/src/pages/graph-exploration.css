@@ -1,0 +1,16 @@
+/* Graph Exploration Page Styles */
+
+.timeline-controls {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 1rem;
+  z-index: 10;
+}
+
+#graph-container {
+  width: 100%;
+  height: calc(100vh - 250px);
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
