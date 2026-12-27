@@ -24,7 +24,7 @@
         <!-- Spring Boot Version -->
         <spring-boot.version>3.2.0</spring-boot.version>
         <neo4j-driver.version>5.16.0</neo4j-driver.version>
-        <pgjdbc.version>42.6.0</pgjdbc.version>
+        <pgjdbc.version>42.7.12</pgjdbc.version>
         <redis-spring-data.version>2.6.8</redis-spring-data.version>
         
         <!-- Test Dependencies -->
