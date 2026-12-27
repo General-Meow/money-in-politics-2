@@ -56,7 +56,7 @@ money-in-politics-2/
 │   ├── Dockerfile.backend       # Java backend container
 │   └── Dockerfile.frontend      # React frontend container
 ├── schemas/                      # JSON schema definitions
-└── _bmad-output/planning-artifacts/epics.md  # Complete epics & stories doc
+└── _bmad-output/initiative-web-of-politics/planning-artifacts/epics.md  # Complete epics & stories doc
 ```
 
 ## Quick Start
@@ -103,13 +103,13 @@ This project implements **6 epics** covering all requirements from the brief:
 | Epic | Stories | Focus Area | Key Features |
 |------|---------|------------|--------------|
 | 1. Citizen Explorer Foundation | 4 | Search & Discovery | Politician search, donation overview, quick connection graphs |
-| 2. Journalist Investigation Toolkit | 8 | Data Export & Analysis | Graph exploration, timeline slider, export formats (JSON/GDV/CSV) |
+| 2. Journalist Investigation Toolkit | 7 | Data Export & Analysis | Graph exploration, timeline slider, export formats (JSON/GDV/CSV) |
 | 3. Voting Analysis & Influence Scoring | 4 | Accountability Tools | Voting comparison, donor alignment %, influence scores |
 | 4. Entity Detail Pages & Relationship Timeline | 3 | Deep Dives | Company profiles, relationship timelines, navigation history |
 | 5. Community Engagement System | 4 | Data Quality | Community submissions, moderation queue, validation feed |
 | 6. Platform Quality & Accessibility | 12 | Reliability & Compliance | Performance, security (GDPR), scalability, monitoring |
 
-Total: **35 stories** across **6 epics**, all with complete Given/When/Then acceptance criteria.
+Total: **34 stories** across **6 epics**, all with complete Given/When/Then acceptance criteria.
 
 ## Requirements Coverage
 

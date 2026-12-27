@@ -83,7 +83,7 @@ Location: `/docker/`
 
 ### 📚 **Documentation**
 - ✅ Main `README.md` with project overview and quick start
-- ✅ Epics/stories document in `_bmad-output/planning-artifacts/epics.md` (2,026 lines)
+- ✅ Epics/stories document in `_bmad-output/initiative-web-of-politics/planning-artifacts/epics.md` (2,026 lines)
 
 ---
 

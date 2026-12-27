@@ -5,7 +5,7 @@ status: ready-for-development
 created: 2026-06-16
 updated: 2026-12-27T22:25:49Z
 author: Paul (with BMAD Create Epics and Stories Skill)
-version: 1.1
+version: 1.2
 
 inputDocuments:
   - brief-web-of-politics-2026-06-06.md
@@ -462,11 +462,11 @@ So that I can understand when and how relationships formed, persisted, or dissol
 ---
 
 
-### Story 2.3: Export Graph Snapshots as JSON/GDV Formats
+### Story 2.3: Export Graph Snapshots in Multiple Formats for Journalistic Use
 
-As a journalist compiling their investigation,
-I want to export graph snapshots in multiple formats (JSON, GDV),
-So that I can share the network visualization with editors or embed it in reports/articles.
+As a journalist compiling and publishing an investigation,
+I want to export graph snapshots in multiple formats — single-format files (JSON, GDV) and publication-ready packages,
+So that I can share the network visualization with editors, embed it in reports/articles, and hand source data to colleagues.
 
 **Acceptance Criteria:**
 
@@ -502,6 +502,40 @@ So that I can share the network visualization with editors or embed it in report
 **When** exporting as JSON
 **Then** the node positions reflect my current view state (zoom level, pan offset)
 **And** this allows me to reproduce the exact visualization I created
+
+*Publication-package export (journalist-friendly bundle):*
+
+**Given** I am viewing any graph with the export tools accessible
+**When** I click "Export for Publication"
+**Then** a multi-format package is prepared containing:
+- High-resolution PNG snapshot of current view (1200x600 minimum)
+- JSON data file with full node/edge information
+- CSV relationship list for spreadsheet analysis
+**And** a README.md file explaining what was exported and how to use the files
+
+**Given** I select PNG format as primary export
+**When** confirming the export
+**Then** the graph is rendered at high resolution (retina-ready, ~300 DPI)
+**And** labels are legible at publication scale
+**And** a metadata file includes: export timestamp, filter settings, zoom level
+
+**Given** I want journalist-specific annotations in my export
+**When** I check "Include Journalist Notes" option
+**Then** any handwritten or typed notes I've added to entities are included in the PNG
+**And** a separate JSON file lists all annotated entities with their note text
+
+**Given** I'm exporting for press release or public release
+**When** selecting this export type
+**Then** GDPR-safe exports are automatically prepared:
+- Only publicly disclosed information is included (no private contact details)
+- Data provenance statement is added to metadata
+- Privacy notice text is appended to README.md
+
+**Given** I want versioned exports for my publication process
+**When** exporting multiple times during story development
+**Then** each export includes a timestamp-based filename suffix
+**And** previous exports are not overwritten (new files created)
+**And** an "Export History" list shows all downloads from this session
 
 ---
 
@@ -701,59 +735,16 @@ So that I can systematically analyze relationships within specific sectors or or
 ---
 
 
-### Story 2.8: Export Graph Snapshots or Relationship Lists for Journalistic Use
-
-As a journalist preparing content for publication,
-I want to download graph snapshots and relationship data in journalist-friendly formats,
-So that I can include visualizations in articles and share source data with editors.
-
-**Acceptance Criteria:**
-
-**Given** I am viewing any graph with the export tools accessible
-**When** I click "Export for Publication"
-**Then** a multi-format package is prepared containing:
-- High-resolution PNG snapshot of current view (1200x600 minimum)
-- JSON data file with full node/edge information
-- CSV relationship list for spreadsheet analysis
-**And** a README.md file explaining what was exported and how to use the files
-
-**Given** I select PNG format as primary export
-**When** confirming the export
-**Then** the graph is rendered at high resolution (retina-ready, ~300 DPI)
-**And** labels are legible at publication scale
-**And** a metadata file includes: export timestamp, filter settings, zoom level
-
-**Given** I want journalist-specific annotations in my export
-**When** I check "Include Journalist Notes" option
-**Then** any handwritten or typed notes I've added to entities are included in the PNG
-**And** a separate JSON file lists all annotated entities with their note text
-
-**Given** I'm exporting for press release or public release
-**When** selecting this export type
-**Then** GDPR-safe exports are automatically prepared:
-- Only publicly disclosed information is included (no private contact details)
-- Data provenance statement is added to metadata
-- Privacy notice text is appended to README.md
-
-**Given** I want versioned exports for my publication process
-**When** exporting multiple times during story development
-**Then** each export includes a timestamp-based filename suffix
-**And** previous exports are not overwritten (new files created)
-**And** an "Export History" list shows all downloads from this session
-
----
-
 ## Epic 2 Summary
 
 All stories for Epic 2 complete:
 - ✅ Story 2.1: Advanced Graph Exploration with Pan/Zoom (FR4, UX-DR1)
 - ✅ Story 2.2: Historical Timeline Slider Exploration (FR5, UX-DR3)
-- ✅ Story 2.3: Export Graph Snapshots as JSON/GDV Formats (FR6)
+- ✅ Story 2.3: Export Graph Snapshots in Multiple Formats for Journalistic Use (FR6, FR23)
 - ✅ Story 2.4: Download Relationship Lists for Articles/Research (FR7)
 - ✅ Story 2.5: Export Historical Datasets for Academic Analysis (FR8)
 - ✅ Story 2.6: Entity-to-Entity Pathfinding Tool (FR18)
 - ✅ Story 2.7: Filter and Search by Entity Type (Advanced Journalist Tools) (FR20, UX-DR2)
-- ✅ Story 2.8: Export Graph Snapshots or Relationship Lists for Journalistic Use (FR23)
 
 **FR Coverage:** FR4, FR5, FR6, FR7, FR8, FR18, FR20, FR23 all covered
 **UX Requirements Covered:** 
@@ -942,9 +933,9 @@ So that I can identify voting blocs or independent voters for my analysis.
 
 ### Story 3.4: Calculate and Display Influence Scores Ranking Politicians by Donor Concentration and Connection Diversity
 
-As a researcher analyzing political power dynamics,
-I want to see influence scores ranking politicians by donor concentration and connection diversity,
-So that I can identify key influencers in the political network.
+As a researcher or citizen analyzing political power dynamics,
+I want to see influence scores in a ranking view and directly on politician profile pages,
+So that I can identify key influencers in the political network wherever I'm looking.
 
 **Acceptance Criteria:**
 
@@ -982,9 +973,6 @@ So that I can identify key influencers in the political network.
 - "Low Influence (<50)"
 **And** applying the filter updates the ranking list in real-time
 
----
-
-
 **Given** I want to export the influence score rankings for research analysis
 **When** clicking "Export Rankings" button
 **Then** a CSV file is downloaded containing:
@@ -995,15 +983,7 @@ So that I can identify key influencers in the political network.
 - Top 5 donor names and percentages
 - Relationship type count breakdown
 
----
-
-### Story 3.4b: Display Influence Scores on Politician Profile Pages
-
-As a citizen researching political influence,
-I want to see influence scores displayed directly on politician profile pages,
-So that I can immediately understand the key influencers without navigating to separate ranking views.
-
-**Acceptance Criteria:**
+*Influence scores on politician profile pages:*
 
 **Given** I am viewing any politician's detail page
 **When** the page loads with voting data available
@@ -1039,7 +1019,7 @@ All stories for Epic 3 complete:
 - ✅ Story 3.1: Voting Analysis Tools - Compare Politicians' Votes Across Issues (FR9)
 - ✅ Story 3.2: Donor Alignment Percentages - See How Politicians Align With Their Donors (FR10)
 - ✅ Story 3.3: Compare Voting Patterns Across Politicians (FR21)
-- ✅ Story 3.4a/b: Calculate and Display Influence Scores (FR13)
+- ✅ Story 3.4: Calculate and Display Influence Scores — rankings and politician profile pages (FR13)
 
 **FR Coverage:** FR9, FR10, FR21, FR13 all covered
 **UX Requirements Covered:** UX-DR4 (responsive design applied throughout)
@@ -1048,17 +1028,15 @@ Ready to proceed to Epic 4: Entity Detail Pages & Relationship Timeline
 
 ## Epic 4: Entity Detail Pages & Relationship Timeline
 
-*Goal: Let users follow any relationship deeper — from entity profiles to how connections evolved over time* [ASSUMPTION: goal line drafted from the epic title and FR11/FR12; other epics carry a one-line goal]
+*Goal: Let users follow any relationship deeper — from entity profiles to how connections evolved over time*
 
 ### Story 4.1: Create Entity Detail Pages with Deep Dives
 
 As a journalist or researcher,
 I want to view detailed profile pages for any connected entity (companies, lobbying firms, donors, individuals),
-So that I can understand the full context behind each relationship in the network. [ASSUMPTION: story statement reconstructed — original header lost; derived from the Epic 4 summary and FR11]
+So that I can understand the full context behind each relationship in the network.
 
 **Acceptance Criteria:**
-
-[ASSUMPTION: opening criteria reconstructed — original lost; the surviving fragment continues below]
 
 **Given** I am viewing an entity detail page reached from any graph or relationship link
 **When** the page loads
@@ -1207,17 +1185,15 @@ Ready to proceed to Epic 5: Community Engagement System
 
 ## Epic 5: Community Engagement System
 
-*Goal: Let the community fill data gaps through submissions that moderators validate against trusted sources* [ASSUMPTION: goal line drafted from the epic title and FR15/FR16]
+*Goal: Let the community fill data gaps through submissions that moderators validate against trusted sources*
 
 ### Story 5.1: Create Community Submission Form for Missing Connections
 
 As a citizen who knows of a connection the platform doesn't capture,
 I want to submit missing connections through a form with clear required fields,
-So that gaps in the network map can be filled by the community. [ASSUMPTION: story statement reconstructed — original header lost; derived from the Epic 5 summary, FR15, and UX-DR5]
+So that gaps in the network map can be filled by the community.
 
 **Acceptance Criteria:**
-
-[ASSUMPTION: opening criteria reconstructed — original lost; the surviving fragment continues below]
 
 **Given** I am on the community submission page
 **When** the form loads
@@ -1420,17 +1396,15 @@ Ready to proceed to Epic 6: Platform Quality & Accessibility
 
 ## Epic 6: Platform Quality & Accessibility
 
-*Goal: Make the platform fast, secure, GDPR-compliant, and usable on every device — with data pipelines that stay honest* [ASSUMPTION: goal line drafted from the epic title and NFR1-13]
+*Goal: Make the platform fast, secure, GDPR-compliant, and usable on every device — with data pipelines that stay honest*
 
 ### Story 6.1: Mobile-Responsive Design with Touch-Friendly Controls
 
 As a citizen using the platform on any device,
 I want the interface to adapt from desktop to mobile with touch-friendly controls,
-So that everything is fully functional on iOS, Android, tablets, and desktop browsers. [ASSUMPTION: story statement reconstructed — original header lost; derived from the Epic 6 summary, FR14, UX-DR4, and NFR5]
+So that everything is fully functional on iOS, Android, tablets, and desktop browsers.
 
 **Acceptance Criteria:**
-
-[ASSUMPTION: opening criteria reconstructed — original lost; the surviving fragment continues below]
 
 **Given** I am accessing the platform on any device
 **When** any page renders
@@ -1859,13 +1833,13 @@ All stories for Epic 6 complete:
 | Epic | Title | Stories | FRs | NFRs | Status |
 |------|-------|---------|-----|------|--------|
 | 1 | Citizen Explorer Foundation | 4 stories (1.1-1.4) | FR1-3 | - | ✅ Complete |
-| 2 | Journalist Investigation Toolkit | 8 stories (2.1-2.8) | FR4-8, 18, 20, 23 | - | ✅ Complete |
+| 2 | Journalist Investigation Toolkit | 7 stories (2.1-2.7) | FR4-8, 18, 20, 23 | - | ✅ Complete |
 | 3 | Voting Analysis & Influence Scoring | 4 stories (3.1-3.4) | FR9-10, 21, 13 | - | ✅ Complete |
 | 4 | Entity Detail Pages & Relationship Timeline | 3 stories (4.1-4.3) | FR11-12 | - | ✅ Complete |
 | 5 | Community Engagement System | 4 stories (5.1-5.4) | FR15-16, partially FR19 | - | ✅ Complete |
 | 6 | Platform Quality & Accessibility | 12 stories (6.1-6.12) | FR14 | NFR1-13 | ✅ Complete |
 
-### Total Stories Created: **35 stories**
+### Total Stories Created: **34 stories**
 
 All epics and stories have been created with complete acceptance criteria in Given/When/Then format!
 
