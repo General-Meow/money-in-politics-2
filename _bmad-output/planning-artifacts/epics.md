@@ -3,9 +3,9 @@ project_name: money-in-politics
 title: Epics and Stories - The Web of Politics
 status: ready-for-development
 created: 2026-06-16
-updated: 2026-06-16T21:45:00Z
+updated: 2026-12-27T22:25:49Z
 author: Paul (with BMAD Create Epics and Stories Skill)
-version: 1.0
+version: 1.1
 
 inputDocuments:
   - brief-web-of-politics-2026-06-06.md
@@ -13,7 +13,7 @@ inputDocuments:
 
 # The Web of Politics — Functional Requirements
 
-## {{fr_list}}
+## Functional Requirements
 
 FR1: Search for any politician by name or constituency across all UK jurisdictions (Westminster, Scottish Parliament, Welsh Senedd, Northern Ireland Assembly, and local councils)
 
@@ -63,7 +63,7 @@ FR23: Enable download of graph snapshots or relationship lists for journalistic 
 
 ---
 
-## {{nfr_list}}
+## Non-Functional Requirements
 
 NFR1: **Performance:** System must handle historical dataset (2005-present) without degradation in query response times
 
@@ -93,7 +93,7 @@ NFR13: **Docker Images:** Both backend and frontend services must each be packag
 
 ---
 
-## {{additional_requirements}}
+## Additional Requirements
 
 - **Technology Stack:** Java 17+ + Spring Boot backend with Neo4j graph database, PostgreSQL for transactional data, Redis caching
 - **Frontend:** React + TypeScript with D3.js for network graph visualizations
@@ -108,7 +108,7 @@ NFR13: **Docker Images:** Both backend and frontend services must each be packag
 
 ---
 
-## {{ux_design_requirements}}
+## UX Design Requirements
 
 *No separate UX design document found. Requirements extracted from brief include:*
 
@@ -126,7 +126,7 @@ UX-DR6: Moderation queue must display flagged items with context about why they 
 
 ---
 
-## {{requirements_coverage_map}}
+## Requirements Coverage
 
 - **Coverage Assessment:** 100% of brief features mapped to functional requirements
 - **FR Count:** 23 functional requirements identified
@@ -136,11 +136,8 @@ UX-DR6: Moderation queue must display flagged items with context about why they 
 
 ---
 
-## {{epics_list}}
+## Epics
 
-*Epic groupings will be designed in Step 2 based on user personas and feature domains:*
-
-*Pending epic decomposition...*
 ### Coverage Assessment
 
 - **Coverage Status:** 100% of brief features mapped to functional and non-functional requirements
@@ -328,19 +325,6 @@ So that I can quickly understand who this politician is connected to without div
 **And** clicking a node centers the view on that entity
 
 ---
-
-## Epic 1 Summary
-
-All stories for Epic 1 complete:
-- ✅ Story 1.1: Politician Search by Name or Constituency
-- ✅ Story 1.2: View Donation Overview for Politician
-- ✅ Story 1.3: View Quick Connection Graph
-
-**FR Coverage:** FR1, FR2, FR3 all covered
-**UX Requirements Covered:** UX-DR1 (graph visualization), UX-DR4 (responsive design)
-
-Ready to proceed to Epic 2: Journalist Investigation Toolkit
-
 
 ### Story 1.4: Apply Entity-Type Filter to Graph Views
 
@@ -1062,6 +1046,26 @@ All stories for Epic 3 complete:
 
 Ready to proceed to Epic 4: Entity Detail Pages & Relationship Timeline
 
+## Epic 4: Entity Detail Pages & Relationship Timeline
+
+*Goal: Let users follow any relationship deeper — from entity profiles to how connections evolved over time* [ASSUMPTION: goal line drafted from the epic title and FR11/FR12; other epics carry a one-line goal]
+
+### Story 4.1: Create Entity Detail Pages with Deep Dives
+
+As a journalist or researcher,
+I want to view detailed profile pages for any connected entity (companies, lobbying firms, donors, individuals),
+So that I can understand the full context behind each relationship in the network. [ASSUMPTION: story statement reconstructed — original header lost; derived from the Epic 4 summary and FR11]
+
+**Acceptance Criteria:**
+
+[ASSUMPTION: opening criteria reconstructed — original lost; the surviving fragment continues below]
+
+**Given** I am viewing an entity detail page reached from any graph or relationship link
+**When** the page loads
+**Then** I see the entity's profile:
+- Entity name, type badge (Company, Lobbying Firm, Individual, etc.), and key identifying details
+- A summary of its connections to politicians and other entities
+- Source attribution for the information shown
 
 **And** each detail page shows:
 - **Connected Entities List:** Shows all entities connected to this one with relationship types
@@ -1201,6 +1205,27 @@ All stories for Epic 4 complete:
 
 Ready to proceed to Epic 5: Community Engagement System
 
+## Epic 5: Community Engagement System
+
+*Goal: Let the community fill data gaps through submissions that moderators validate against trusted sources* [ASSUMPTION: goal line drafted from the epic title and FR15/FR16]
+
+### Story 5.1: Create Community Submission Form for Missing Connections
+
+As a citizen who knows of a connection the platform doesn't capture,
+I want to submit missing connections through a form with clear required fields,
+So that gaps in the network map can be filled by the community. [ASSUMPTION: story statement reconstructed — original header lost; derived from the Epic 5 summary, FR15, and UX-DR5]
+
+**Acceptance Criteria:**
+
+[ASSUMPTION: opening criteria reconstructed — original lost; the surviving fragment continues below]
+
+**Given** I am on the community submission page
+**When** the form loads
+**Then** I see fields for:
+- The two entities being connected (searchable selectors)
+- Relationship type (from the platform's relationship categories)
+- Supporting evidence or source (required)
+**And** required fields are clearly marked, with validation messages shown on submit [UX-DR5]
 
 **Given** I'm submitting a connection and clicking "Submit"
 **When** the form has all required fields filled
@@ -1331,7 +1356,7 @@ So that I can ensure data integrity and maintain high-quality information on the
 
 ---
 
-### Story 5.4: Validate Community Submissions Against Trusted Sources (Manual Verification Mode)
+### Story 5.4: Manual Verification Mode for Moderators
 
 As a community moderator with advanced permissions,
 I want to manually verify submissions using multiple access methods when APIs are unavailable,
@@ -1393,6 +1418,24 @@ All stories for Epic 5 complete:
 
 Ready to proceed to Epic 6: Platform Quality & Accessibility
 
+## Epic 6: Platform Quality & Accessibility
+
+*Goal: Make the platform fast, secure, GDPR-compliant, and usable on every device — with data pipelines that stay honest* [ASSUMPTION: goal line drafted from the epic title and NFR1-13]
+
+### Story 6.1: Mobile-Responsive Design with Touch-Friendly Controls
+
+As a citizen using the platform on any device,
+I want the interface to adapt from desktop to mobile with touch-friendly controls,
+So that everything is fully functional on iOS, Android, tablets, and desktop browsers. [ASSUMPTION: story statement reconstructed — original header lost; derived from the Epic 6 summary, FR14, UX-DR4, and NFR5]
+
+**Acceptance Criteria:**
+
+[ASSUMPTION: opening criteria reconstructed — original lost; the surviving fragment continues below]
+
+**Given** I am accessing the platform on any device
+**When** any page renders
+**Then** the layout adapts across breakpoints (mobile < 768px, tablet 768–1024px, desktop) [UX-DR4]
+**And** all interactive controls meet minimum touch-target sizes on touch devices (44×48px) [NFR5]
 
 **Given** I'm viewing a detailed page (politician profile, entity details) on mobile
 **When** the content is extensive with many sections
@@ -1793,203 +1836,7 @@ So that I can respond quickly to scraping issues and API changes from government
 All stories for Epic 6 complete:
 - ✅ Story 6.1: Mobile-Responsive Design with Touch-Friendly Controls (FR14)
 - ✅ Story 6.2: Performance Optimization for Large Historical Datasets (NFR1, NFR6, NFR8)
-- ✅ Story 6.3: Security & GDPR Compliance for Publicly Discolved Information (NFR3)
-- ✅ Story 6.4: Infrastructure Reliability with Automated Data Ingestion Fallbacks (NFR6, NFR7)
-- ✅ Story 6.5: Data Integrity Validation for Historical Datasets (NFR8)
-- ✅ Story 6.6: Validation Transparency Layer with Public Feed (NFR9)
-- ✅ Story 6.7: Data Migration Support for Historical Dataset Loading (Additional requirement)
-
-### Story 6.7: Data Migration Support for Historical Dataset Loading
-
-As a developer or sysadmin setting up the platform,
-I want historical datasets (2005-present) to be loadable with batch processing capability,
-So that the platform can start with comprehensive historical data.
-
-**Acceptance Criteria:**
-
-**Given** I am configuring the system to ingest historical data
-**When** loading dataset files from 2005 onwards
-**Then** backend supports batch processing:
-- Dataset loaded in chunks (e.g., 10,000 relationships per batch)
-- Progress indicator shows batches completed and remaining
-- Transaction logs record successful/failed batches
-
-**Given** the historical dataset is very large (>10 million records)
-**When** initiating load job
-**Then** system estimates completion time and allows background processing:
-- CLI command or admin API endpoint accepts file upload
-- Job queued with priority settings (low for initial loads)
-- Completion notification sent via email/webhook
-
-**Given** data needs validation before being committed
-**When** importing historical datasets
-**Then** dual-write strategy is used:
-- New records written to staging table first
-- Validation checks run on staged data
-- Validated records merged into production with deduplication
-
----
-
-### Story 6.8: Backend/Frontend Service Separation with Independent Docker Images
-
-As a DevOps engineer deploying the platform,
-I want both backend and frontend services to be packaged into separate Docker images for independent deployment,
-So that I can update, scale, or rollback each service independently without affecting the other.
-
-**Acceptance Criteria:**
-
-**Given** I am building the project with all dependencies available
-**When** running the build command
-**Then** two separate containers are produced:
-- `web-of-politics-backend`: Java Spring Boot application with Neo4j/PostgreSQL client libraries, Redis connector
-- `web-of-politics-frontend`: React TypeScript application with Node.js runtime
-
-**Given** I'm configuring Docker Compose for local development
-**When** starting the stack
-**Then** both services start independently:
-- Backend connects to Neo4j container (or uses embedded if configured)
-- Frontend runs dev server or builds static files served by backend
-**And** each service can be stopped/started individually via docker-compose commands
-
-**Given** I'm deploying to production environment
-**When** building release images
-**Then** Docker multi-stage builds are used:
-- Backend: Build stage (Maven/Gradle) → Runtime stage (JRE 17 slim)
-- Frontend: Build stage (Node.js) → Runtime stage (nginx/alpine with static files)
-
----
-
-### Story 6.9: Testing Strategy Implementation with Multiple Frameworks
-
-As a developer writing and reviewing code,
-I want testing strategy implemented with JUnit/Mockito for Java backend, Jest/Vitest for frontend components, Playwright for E2E scraping workflows,
-So that quality is maintained throughout development with appropriate test coverage.
-
-**Acceptance Criteria:**
-
-**Given** I am developing the Spring Boot backend service
-**When** writing new features or refactoring
-**Then** JUnit tests can be written with:
-- Integration tests using @SpringBootTest for full-stack scenarios
-- Unit tests using @InjectMocks for isolated component testing
-- Mockito for mocking external dependencies (APIs, databases)
-
-**Given** I am developing the React frontend application
-**When** writing component tests
-**Then** Vitest/Jest tests can be written with:
-- Component rendering tests using Testing Library patterns
-- Unit tests for utility functions and business logic
-- Mock data fixtures for consistent test scenarios
-
-**Given** I am testing scraping workflows end-to-end
-**When** running E2E tests in CI/CD pipeline
-**Then** Playwright tests validate:
-- Full browser automation for scraping operations
-- Data accuracy verification against expected values
-- Error handling when sources are unavailable
-
----
-
-### Story 6.10: API Contracts and Monitoring with Health Checks
-
-As a system integrator or monitoring engineer,
-I want RESTful endpoints for data queries and submissions with JSON responses, plus data pipeline health monitoring with alerting on ingestion failures,
-So that external systems can integrate with the platform and operational issues are caught early.
-
-**Acceptance Criteria:**
-
-**Given** I am making requests to backend API endpoints
-**When** calling a valid REST endpoint (e.g., GET /api/politicians/{id})
-**Then** JSON responses are returned with appropriate status codes:
-- 200 OK for successful queries
-- 201 Created for new submissions
-- 400 Bad Request for invalid input
-- 403 Forbidden for unauthorized access to protected resources
-
-**Given** I am monitoring the data pipeline health
-**When** viewing the system status dashboard
-**Then** real-time metrics are available:
-- Number of successful scrapes in last hour/day
-- Failed ingestion attempts with error counts
-- Average latency per API endpoint (P50, P95, P99)
-
-**Given** there's an ingestion failure that needs attention
-**When** the monitoring system detects it
-**Then** alerting triggers via configured channels:
-- Slack webhook notification to #alerts channel
-- Email to ops team for critical failures (>3 consecutive failures)
-- Status page updated with incident details (if statuspage.io configured)
-
----
-
-### Story 6.11: OWASP Security Scanning and Vulnerability Management
-
-As a security-conscious developer or auditor,
-I want automated vulnerability scanning using OWASP ZAP,
-So that the platform is protected against common web vulnerabilities before deployment.
-
-**Acceptance Criteria:**
-
-**Given** I am preparing the application for production deployment
-**When** running the security scan in CI/CD pipeline
-**Then** OWASP ZAP performs:
-- Automated vulnerability scanning of API endpoints
-- Cross-site scripting (XSS) detection in frontend code
-- SQL injection prevention checks on backend queries
-- Authentication/authorization vulnerability testing
-
-**Given** vulnerabilities are found during security scanning
-**When** scan completes with findings
-**Then** results are categorized by severity:
-- Critical: Must fix before deployment (e.g., exposed API keys, broken auth)
-- High: Fix in next sprint (e.g., XSS vectors, broken CSRF tokens)
-- Medium: Track and address when feasible (e.g., outdated libraries)
-- Low: Accept risk if justified (document rationale)
-
-**Given** there are critical or high severity vulnerabilities
-**When** CI pipeline completes security scan
-**Then** deployment is blocked automatically until resolved
-**And** remediation notes are generated with code snippets and recommendations
-
----
-
-### Story 6.12: Monitoring System with Pipeline Health Alerts
-
-As an operations engineer,
-I want data pipeline health monitoring with alerting on ingestion failures,
-So that I can respond quickly to scraping issues and API changes from government sources.
-
-**Acceptance Criteria:**
-
-**Given** the data ingestion pipeline is running
-**When** a source API responds with errors or times out
-**Then** metrics are recorded:
-- Failed request count incremented in monitoring system (e.g., Prometheus/Grafana)
-- Last successful scrape timestamp updated
-- Alert condition evaluated against thresholds
-
-**Given** failure rate exceeds configured threshold (>10% of requests failing)
-**When** monitoring detects sustained degradation
-**Then** PagerDuty/Slack alert fires with context:
-- Source name and type of error (HTTP 429, 503, parse error)
-- Duration of failure window (e.g., "last 15 minutes")
-- Suggested fallback actions in alert message
-
-**Given** I want to view historical pipeline health
-**When** accessing the monitoring dashboard
-**Then** time-series graphs show:
-- Successful scrapes per minute over selected period
-- Failed attempts with error categorization
-- Source availability heatmap showing which sources are currently online/offline
-
----
-
-## Epic 6 Summary
-
-All stories for Epic 6 complete:
-- ✅ Story 6.1: Mobile-Responsive Design with Touch-Friendly Controls (FR14)
-- ✅ Story 6.2: Performance Optimization for Large Historical Datasets (NFR1, NFR6, NFR8)
-- ✅ Story 6.3: Security & GDPR Compliance for Publicly Discolved Information (NFR3)
+- ✅ Story 6.3: Security & GDPR Compliance for Publicly Disclosed Information (NFR3)
 - ✅ Story 6.4: Infrastructure Reliability with Automated Data Ingestion Fallbacks (NFR6, NFR7)
 - ✅ Story 6.5: Data Integrity Validation for Historical Datasets (NFR8)
 - ✅ Story 6.6: Validation Transparency Layer with Public Feed (NFR9)

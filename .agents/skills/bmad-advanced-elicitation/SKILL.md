@@ -1,142 +1,58 @@
 ---
 name: bmad-advanced-elicitation
-description: 'Push the LLM to reconsider, refine, and improve its recent output. Use when user asks for deeper critique or mentions a known deeper critique method, e.g. socratic, first principles, pre-mortem, red team.'
+description: 'Reconsiders an answer, decision or draft. Use when the user or a calling skill explicitly requests "advanced elicitation", "bmad-advanced-elicitation" or the command "AE" (including "AE direct", "AE show me" and "AE 3"), excluding unrelated acronyms, generic critiques and method names alone.'
 ---
 
 # Advanced Elicitation
 
-**Goal:** Push the LLM to reconsider, refine, and improve its recent output.
+Start chat replies and progress updates with `{workflow.icon}` once after any speaker icon, then a space. Stop at handoff. Skip empty or disabled icons, artifacts, headless runs and exact outputs.
 
----
+A request to reconsider is no evidence the answer was wrong. Use the user's language.
 
-## CRITICAL LLM INSTRUCTIONS
+## On activation
 
-- **MANDATORY:** Execute ALL steps in the flow section IN EXACT ORDER
-- DO NOT skip steps or change the sequence
-- HALT immediately when halt-conditions are met
-- Each action within a step is a REQUIRED action to complete that step
-- Sections outside flow (validation, output, critical-context) provide essential context - review and apply throughout execution
-- **YOU MUST ALWAYS SPEAK OUTPUT in your Agent communication style with the `communication_language`**
+Bare paths start at this skill's folder, `{skill-root}`. Find `{project-root}` at the nearest ancestor containing `_bmad/`, falling back in a linked worktree to ancestors of the parent of `git rev-parse --path-format=absolute --git-common-dir`.
 
----
+Resolve settings first with `uv run "{project-root}/_bmad/scripts/resolve_customization.py" --skill "{skill-root}" --project-root "{project-root}" --key workflow`.
 
-## INTEGRATION (When Invoked Indirectly)
+If `_bmad/` or a required helper is missing, offer to run `bmad setup`. If the `bmad` skill is missing too, offer to install it first from the source in `{skill-root}/bmod.toml`. Wait for approval. After setup, retry the interrupted step. If declined, stop.
 
-When invoked from another prompt or process:
+Run `{workflow.activation_steps_prepend}`, read `{workflow.persistent_facts}` (literal text or `file:` paths and globs relative to the project), then run `{workflow.activation_steps_append}`.
 
-1. Receive or review the current section content that was just generated
-2. Apply elicitation methods iteratively to enhance that specific content
-3. Return the enhanced version back when user selects 'x' to proceed and return back
-4. The enhanced content replaces the original section content in the output document
+Use `bmad-customize` to change `workflow.default_mode`, methods, facts or output settings.
 
----
+## Find the target
 
-## FLOW
+Use the named target or the preceding answer or decision at its original scope. If unclear, ask only for the target. Browsing needs none.
 
-### Step 1: Method Registry Loading
+Keep settled decisions, vetoes, approval gates and the caller's format. Flag a premise change for the user. Never edit a source or take the action under discussion without authorization.
 
-**Action:** Load `./methods.csv` for elicitation methods. If party-mode may participate, resolve the agent roster via:
+## Challenge the answer
 
-```bash
-python3 {project-root}/_bmad/scripts/resolve_config.py --project-root {project-root} --key agents
-```
+For everyday questions work in chat yourself. By default, choose one challenge likely to expose what the answer missed. Break its weakest assumption, rebuild from the goal or argue the strongest alternative. For “AE again” change direction and preserve valid corrections.
 
-The resolver merges four layers in order: `_bmad/config.toml` (installer base, team-scoped), `_bmad/config.user.toml` (installer base, user-scoped), `_bmad/custom/config.toml` (team overrides), and `_bmad/custom/config.user.toml` (personal overrides). Each entry under `agents` is keyed by the agent's `code` and carries `name`, `title`, `icon`, `description`, `module`, and `team`.
+A count after AE sets how many different approaches to try on the same target. “AE method 3” names a catalog entry. For counts, named methods, directions, nonempty `{workflow.default_methods}`, surprises or browsing, use `references/methods.md`. Offer a picker only when the user wants to choose.
 
-#### CSV Structure
+Judge the alternatives against the same constraints and evidence. Recalculate decisive numbers. Trace new claims to evidence. Drop unsupported precision and distinguish estimates from facts. Keep only changes that improve the result. If the answer holds, explain which objection it survived and what could change it.
 
-- **category:** Method grouping (core, structural, risk, etc.)
-- **method_name:** Display name for the method
-- **description:** Rich explanation of what the method does, when to use it, and why it's valuable
-- **output_pattern:** Flexible flow guide using arrows (e.g., "analysis -> insights -> action")
+## Present the discovery
 
-#### Context Analysis
+For “just the answer” return only the result. “AE direct” selects Direct. “AE show me” or “AE scene” selects Scene. These override `{workflow.default_mode}` (default `scene`) for one turn. Resolve the mode before looking up voices.
 
-- Use conversation history
-- Analyze: content type, complexity, stakeholder needs, risk level, and creative potential
+**Direct.** Lead with the improved answer. Briefly explain the difference. Skip roster lookup, dialogue and method lists.
 
-#### Smart Selection
+**Scene.** Use a requested cast or familiar agents in context. Otherwise fetch the roster once with `uv run "{project-root}/_bmad/scripts/roster.py" --skill "{skill-root}" --project-root "{project-root}" --brief`. Use their names, enabled icons and specialties. Show the workflow icon once, after the first speaker’s icon or on opening narration. If the roster has no agents, invent fitting roles. Voice the characters yourself. Imagined events cannot serve as evidence or independent review.
 
-1. Analyze context: Content type, complexity, stakeholder needs, risk level, creative potential
-2. Parse descriptions: Understand each method's purpose from the rich descriptions in CSV
-3. Select 5 methods: Choose methods that best match the context based on their descriptions
-4. Balance approach: Include mix of foundational and specialized techniques as appropriate
+Show two characters using the proposal. Let the technique shape what one notices that the other missed. Prefer a surprise that follows even if the plan works perfectly. Keep the scenario plausible. Never invent facts to justify a change. Stop at the discovery after 2–4 short lines.
 
----
+Give the improvement in your own voice in the same reply. Ask what to keep when there’s a choice. Continue in Party Mode only on request.
 
-### Step 2: Present Options and Handle Responses
+Keep everyday replies under 120 words when possible. Combine multiple approaches into one answer. In Scene, show the strongest moment once. “AE 3 show me” requests a short exchange per approach (about 30 words each), then one concise revision.
 
-#### Display Format
+## Full review
 
-```
-**Advanced Elicitation Options**
-_If party mode is active, agents will join in._
-Choose a number (1-5), [r] to Reshuffle, [a] List All, or [x] to Proceed:
+For a document or section, a consequential decision needing independent scrutiny, or a request for independent readers, a round, report or panel, read `references/methods.md` and `references/review.md`. Apply the chosen mode to the presentation. A quick check stays conversational. Honor chat-only and read-only limits.
 
-1. [Method Name]
-2. [Method Name]
-3. [Method Name]
-4. [Method Name]
-5. [Method Name]
-r. Reshuffle the list with 5 new options
-a. List all methods with descriptions
-x. Proceed / No Further Actions
-```
+## Handoff
 
-#### Response Handling
-
-**Case 1-5 (User selects a numbered method):**
-
-- Execute the selected method using its description from the CSV
-- Adapt the method's complexity and output format based on the current context
-- Apply the method creatively to the current section content being enhanced
-- Display the enhanced version showing what the method revealed or improved
-- **CRITICAL:** Ask the user if they would like to apply the changes to the doc (y/n/other) and HALT to await response.
-- **CRITICAL:** ONLY if Yes, apply the changes. IF No, discard your memory of the proposed changes. If any other reply, try best to follow the instructions given by the user.
-- **CRITICAL:** Re-present the same 1-5,r,x prompt to allow additional elicitations
-
-**Case r (Reshuffle):**
-
-- Select 5 random methods from methods.csv, present new list with same prompt format
-- When selecting, try to think and pick a diverse set of methods covering different categories and approaches, with 1 and 2 being potentially the most useful for the document or section being discovered
-
-**Case x (Proceed):**
-
-- Complete elicitation and proceed
-- Return the fully enhanced content back to the invoking skill
-- The enhanced content becomes the final version for that section
-- Signal completion back to the invoking skill to continue with next section
-
-**Case a (List All):**
-
-- List all methods with their descriptions from the CSV in a compact table
-- Allow user to select any method by name or number from the full list
-- After selection, execute the method as described in the Case 1-5 above
-
-**Case: Direct Feedback:**
-
-- Apply changes to current section content and re-present choices
-
-**Case: Multiple Numbers:**
-
-- Execute methods in sequence on the content, then re-offer choices
-
----
-
-### Step 3: Execution Guidelines
-
-- **Method execution:** Use the description from CSV to understand and apply each method
-- **Output pattern:** Use the pattern as a flexible guide (e.g., "paths -> evaluation -> selection")
-- **Dynamic adaptation:** Adjust complexity based on content needs (simple to sophisticated)
-- **Creative application:** Interpret methods flexibly based on context while maintaining pattern consistency
-- Focus on actionable insights
-- **Stay relevant:** Tie elicitation to specific content being analyzed (the current section from the document being created unless user indicates otherwise)
-- **Identify personas:** For single or multi-persona methods, clearly identify viewpoints, and use party members if available in memory already
-- **Critical loop behavior:** Always re-offer the 1-5,r,a,x choices after each method execution
-- Continue until user selects 'x' to proceed with enhanced content, confirm or ask the user what should be accepted from the session
-- Each method application builds upon previous enhancements
-- **Content preservation:** Track all enhancements made during elicitation
-- **Iterative enhancement:** Each selected method (1-5) should:
-  1. Apply to the current enhanced version of the content
-  2. Show the improvements made
-  3. Return to the prompt for additional elicitations or completion
+Signal the calling skill to resume and run `{workflow.on_complete}` once within the user's permissions.
