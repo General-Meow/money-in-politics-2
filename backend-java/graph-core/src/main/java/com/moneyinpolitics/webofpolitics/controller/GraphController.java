@@ -1,8 +1,11 @@
 package com.moneyinpolitics.webofpolitics.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -59,7 +62,7 @@ public class GraphController {
     @GetMapping("/export/journalist")
     public ResponseEntity<?> exportForPublication(@RequestParam String format,
                                                   @RequestParam(required = false) String entityType) {
-        // Story 2.8 - Export for Journalistic Use
+        // Story 2.3 - Export for Journalistic Use (merged from former Story 2.8)
         return ResponseEntity.ok("{\"status\": \"publication package prepared\"}");
     }
 }

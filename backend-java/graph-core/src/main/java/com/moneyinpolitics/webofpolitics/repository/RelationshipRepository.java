@@ -1,5 +1,7 @@
 package com.moneyinpolitics.webofpolitics.repository;
 
+import com.moneyinpolitics.webofpolitics.dto.RelationshipEdge;
+
 import java.util.List;
 
 /**

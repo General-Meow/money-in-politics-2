@@ -1,6 +1,8 @@
 package com.moneyinpolitics.webofpolitics.controller;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
+import com.moneyinpolitics.webofpolitics.dto.ConnectionSubmission;
+import com.moneyinpolitics.webofpolitics.dto.ReviewDecision;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -51,26 +53,3 @@ public class CommunityController {
     }
 }
 
-/**
- * ConnectionSubmission - DTO for community submission
- */
-class ConnectionSubmission {
-    private String sourceEntityName;
-    private String targetEntityName;
-    private String relationshipType;
-    private String evidence;
-    private String confidenceLevel;
-    
-    // Getters and setters
-    public String getSubmissionId() { return "SUB-" + System.currentTimeMillis(); }
-}
-
-/**
- * ReviewDecision - DTO for moderation review decisions
- */
-class ReviewDecision {
-    private boolean isValidated;
-    private String reason;
-    
-    // Getters and setters
-}

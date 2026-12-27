@@ -1,5 +1,9 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.ProcessedData;
+import com.moneyinpolitics.webofpolitics.dto.ScrapeResult;
+import com.moneyinpolitics.webofpolitics.dto.SourceStatus;
+
 import java.util.List;
 import java.util.Map;
 

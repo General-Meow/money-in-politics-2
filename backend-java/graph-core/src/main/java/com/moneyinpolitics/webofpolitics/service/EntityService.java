@@ -1,5 +1,9 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.EntityConnection;
+import com.moneyinpolitics.webofpolitics.dto.EntityProfile;
+import com.moneyinpolitics.webofpolitics.dto.RelationshipTimeline;
+
 import java.util.List;
 
 /**

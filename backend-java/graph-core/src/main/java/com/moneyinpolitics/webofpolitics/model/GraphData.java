@@ -41,8 +41,7 @@ class EdgeData {
     
     public void setSource(String source) { this.source = source; }
     public void setTarget(String target) { this.target = target; }
-    public void setRelationshipType(RelationshipType type) { 
-        if (relationshipType == null) relationshipType = new RelationshipType("", "");
-        relationshipType.setShortCode(type.getShortCode());
+    public void setRelationshipType(RelationshipType type) {
+        this.relationshipType = type;
     }
 }

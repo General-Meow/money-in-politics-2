@@ -1,5 +1,10 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.ConnectionGraphData;
+import com.moneyinpolitics.webofpolitics.dto.EntitySummary;
+import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
+import com.moneyinpolitics.webofpolitics.model.PoliticianDetail;
+
 import java.util.List;
 
 /**

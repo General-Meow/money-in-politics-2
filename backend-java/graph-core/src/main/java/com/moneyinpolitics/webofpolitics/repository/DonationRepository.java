@@ -32,7 +32,7 @@ class DonationRecord {
     private String politicianId;
     private String donorId;
     private BigDecimal amount;
-    private java.time.Date dateReceived;
+    private java.time.LocalDate dateReceived;
     
     // Getters and setters
 }

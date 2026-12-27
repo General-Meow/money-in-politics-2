@@ -1,7 +1,12 @@
 package com.moneyinpolitics.webofpolitics.controller;
 
+import com.moneyinpolitics.webofpolitics.dto.EntityConnection;
+import com.moneyinpolitics.webofpolitics.dto.EntityProfile;
+import com.moneyinpolitics.webofpolitics.dto.RelationshipTimeline;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 

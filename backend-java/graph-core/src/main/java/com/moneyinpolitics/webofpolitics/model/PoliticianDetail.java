@@ -1,5 +1,7 @@
 package com.moneyinpolitics.webofpolitics.model;
 
+import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
+
 import java.util.List;
 import java.math.BigDecimal;
 

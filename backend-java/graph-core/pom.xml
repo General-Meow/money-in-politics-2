@@ -27,16 +27,19 @@
         <pgjdbc.version>42.6.0</pgjdbc.version>
         <redis-spring-data.version>2.6.8</redis-spring-data.version>
         
-        <!-- Test Dependencies -->
-        <junit.version>5.9.3</junit.version>
-        <mockito.version>5.4.0</mockito.version>
+        <!-- Test dependency versions are managed by the Spring Boot BOM
+             (spring-boot-starter-test brings JUnit 5 + Mockito).
+             NOTE: do NOT define a 'junit.version' property here — it would
+             override Spring Boot's managed junit:junit (JUnit 4) version. -->
     </properties>
 
     <!-- Parent Project (Spring Boot) -->
+    <!-- NOTE: Maven cannot interpolate properties in <parent><version>; it must be a literal. -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>${spring-boot.version}</version>
+        <version>3.2.0</version>
+        <relativePath/>
     </parent>
 
     <!-- Dependency Management -->
@@ -74,12 +77,6 @@
 
         <!-- Neo4j Graph Database -->
         <dependency>
-            <groupId>org.neo4j</groupId>
-            <artifactId>neo4j-jaxrs</artifactId>
-            <version>${neo4j-driver.version}</version>
-        </dependency>
-        
-        <dependency>
             <groupId>org.neo4j.driver</groupId>
             <artifactId>neo4j-java-driver</artifactId>
             <version>${neo4j-driver.version}</version>
@@ -112,24 +109,11 @@
             <artifactId>spring-boot-starter-data-rest</artifactId>
         </dependency>
 
-        <!-- Testing -->
+        <!-- Testing: spring-boot-starter-test includes JUnit 5, Mockito,
+             AssertJ and Spring Test at Boot-managed versions -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -148,10 +132,12 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Redis test support: the Testcontainers Redis module is community-maintained
+             under com.redis (org.testcontainers:redis does not exist on Central) -->
         <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>redis</artifactId>
-            <version>1.19.0</version>
+            <groupId>com.redis</groupId>
+            <artifactId>testcontainers-redis</artifactId>
+            <version>2.0.2</version>
             <scope>test</scope>
         </dependency>
 

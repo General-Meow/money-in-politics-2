@@ -1,5 +1,11 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.ConnectionSubmission;
+import com.moneyinpolitics.webofpolitics.dto.ReviewDecision;
+import com.moneyinpolitics.webofpolitics.dto.ReviewResult;
+import com.moneyinpolitics.webofpolitics.dto.SubmissionDTO;
+import com.moneyinpolitics.webofpolitics.dto.ValidationEvent;
+
 import java.util.List;
 
 /**
@@ -25,7 +31,7 @@ public interface CommunityService {
      * Review and validate a submission against trusted sources
      * @param submissionId Submission ID
      * @param decision Validation decision (approve/reject)
-     * @reviewResult Result of automated/manual verification
+     * @return Result of automated/manual verification
      */
     ReviewResult reviewSubmission(String submissionId, ReviewDecision decision);
 

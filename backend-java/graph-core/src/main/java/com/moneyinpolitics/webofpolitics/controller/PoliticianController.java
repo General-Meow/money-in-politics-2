@@ -1,8 +1,8 @@
 package com.moneyinpolitics.webofpolitics.controller;
 
-import com.moneyinpolitics.webofpolitics.model.PoliticianSummary;
-import com.moneyinpolitics.webofpolitics.service PoliticianService;
+import com.moneyinpolitics.webofpolitics.service.PoliticianService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**

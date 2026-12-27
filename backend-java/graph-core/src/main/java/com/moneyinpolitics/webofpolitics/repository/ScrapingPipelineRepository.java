@@ -1,5 +1,7 @@
 package com.moneyinpolitics.webofpolitics.repository;
 
+import com.moneyinpolitics.webofpolitics.dto.SourceStatus;
+
 import java.util.Map;
 
 /**
@@ -18,11 +20,3 @@ public interface ScrapingPipelineRepository {
                            int recordsProcessed, String errorMessage);
 }
 
-class SourceStatus {
-    private String name;
-    private boolean isAvailable;
-    private int consecutiveFailures;
-    private java.time.LocalDateTime lastSuccess;
-    
-    // Getters and setters
-}

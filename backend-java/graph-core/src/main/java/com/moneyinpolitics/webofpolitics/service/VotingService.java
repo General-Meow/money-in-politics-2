@@ -1,5 +1,10 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.DonorAlignment;
+import com.moneyinpolitics.webofpolitics.dto.PoliticianInfluenceScore;
+import com.moneyinpolitics.webofpolitics.dto.VotingComparison;
+import com.moneyinpolitics.webofpolitics.dto.VotingRecord;
+
 import java.util.List;
 
 /**

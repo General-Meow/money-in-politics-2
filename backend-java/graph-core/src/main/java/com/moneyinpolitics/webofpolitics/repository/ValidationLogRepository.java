@@ -1,5 +1,8 @@
 package com.moneyinpolitics.webofpolitics.repository;
 
+import com.moneyinpolitics.webofpolitics.dto.ValidationEvent;
+import com.moneyinpolitics.webofpolitics.dto.ValidationEventType;
+
 import java.util.List;
 
 /**
@@ -17,15 +20,3 @@ public interface ValidationLogRepository {
     void recordEvent(ValidationEventType type, String entityIds, String description);
 }
 
-class ValidationEvent {
-    private java.time.LocalDateTime timestamp;
-    private ValidationEventType eventType;
-    private String affectedEntities;
-    private String description;
-    
-    // Getters and setters
-    
-    public enum ValidationEventType {
-        VALIDATION_APPROVED, VALIDATION_REJECTED, DATA_CORRECTION, COMMUNITY_CONTRIBUTION
-    }
-}

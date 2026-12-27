@@ -1,5 +1,9 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.DataValidationResult;
+import com.moneyinpolitics.webofpolitics.dto.PipelineHealthStatus;
+import com.moneyinpolitics.webofpolitics.dto.SecurityScanReport;
+
 /**
  * Platform Quality Service - Business logic for NFR implementation (Epic 6)
  */
