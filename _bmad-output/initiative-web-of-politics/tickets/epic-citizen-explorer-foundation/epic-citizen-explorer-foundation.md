@@ -9,6 +9,7 @@ invariants: ["INV-1"]
 sources: ["_bmad-output/initiative-web-of-politics/initiative-web-of-politics.md", "_bmad-output/initiative-web-of-politics/planning-artifacts/epics.md"]
 companions: []
 after: []
+status: done
 refined: true
 risk: medium
 ---
