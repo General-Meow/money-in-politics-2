@@ -1,0 +1,47 @@
+# Epic 3 entries — build order; `id` is permanent, never reused.
+# next_id = 4
+
+[[entry]]
+id = 1
+type = "story"
+title = "Citizens see how an MP votes, filterable by issue"
+description = "A citizen opens a seeded MP's voting record — real Commons division votes — and filters it by issue/topic, with absences counted. Mobile keeps the header fixed and uses vote icons."
+verify = "On the live app, open a seeded MP's voting record: the table shows bills, topics, outcomes (✓/✗/⊘) and dates; selecting a topic filters the table; an MP with no votes shows the empty message."
+covers = ["FR-9", "UX-DR4"]
+okrs = []
+invariants = ["INV-1"]
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "high"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/SeedLoader.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/SeedGraphRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/ParliamentMembersClient.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/VotingAnalysisController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/VotingRecord.java", "frontend/src/pages/PoliticianDetailPage.tsx", "frontend/src/services/api.ts"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Citizens compare votes and see donor alignment"
+description = "A citizen sees an MP's donor alignment percentage with the 80% threshold highlighted and a donor breakdown, and compares up to five MPs side by side with divergence highlighting and bloc/outlier flags."
+verify = "On the live app, open a seeded MP's alignment section and change the threshold filter; compare three MPs side by side and confirm divergence highlighting and bloc flags; at 375px the comparison is an accordion."
+covers = ["FR-10", "FR-21", "FR-9", "UX-DR4"]
+okrs = []
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/VotingAnalysisController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/DonorAlignment.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/VotingComparison.java", "frontend/src/pages/PoliticianDetailPage.tsx", "frontend/src/services/api.ts"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Researchers rank politicians by influence scores"
+description = "A researcher ranks politicians by combined influence score (donor concentration + connection diversity) with expandable breakdowns and a minimum-score filter, and sees the score as a widget on each detail page."
+verify = "On the live app, open the influence rankings: scores rank descending with breakdowns; the threshold filter updates the list; a seeded MP's detail page shows the widget; at 375px it is a compact card."
+covers = ["FR-13", "UX-DR4"]
+okrs = []
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/VotingAnalysisController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/PoliticianInfluenceScore.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/DonationRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/PoliticianRepository.java", "frontend/src/pages/PoliticianDetailPage.tsx", "frontend/src/services/api.ts"]
+refine = true
