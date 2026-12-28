@@ -1,0 +1,32 @@
+# Epic 1 entries — build order; `id` is permanent, never reused.
+# next_id = 3
+
+[[entry]]
+id = 1
+type = "story"
+title = "Citizens find their MP and see who funds them, on real data"
+description = "A citizen searches a real seeded politician by name or constituency and lands on a detail page showing real donation totals and top donors. This opening story also loads the minimal real seed, proving the real-data → graph → UI path on day one."
+verify = "With docker-compose up and a minimal real seed loaded, searching a seeded MP by name or constituency returns matching results; clicking one opens the detail page showing total donations, unique-donor count, date range, and top donors; a search with no match shows an empty state; the layout adapts below 768px."
+covers = ["FR-1", "FR-2", "UX-DR4"]
+invariants = ["INV-1", "INV-2"]
+after = []
+hitl = false
+risk = "high"
+references = ["ux criteria — _bmad-output/initiative-web-of-politics/planning-artifacts/epics.md (Stories 1.1–1.2 Given/When/Then)"]
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/PoliticianController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/PoliticianService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/PoliticianRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/DonationRepository.java", "frontend/src/pages/PoliticianSearchPage.tsx", "frontend/src/pages/PoliticianDetailPage.tsx", "frontend/src/services/api.ts", "docker-compose.yml"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Citizens see their MP's immediate connections"
+description = "On the detail page, a citizen sees a quick connection graph of the politician's immediate connections with a colour-coded type legend, filters graph views by entity type, and on mobile gets a simplified top-five view."
+verify = "With seeded connections present, the detail page renders a connection graph with colour-coded types and a visible legend; the entity-type filter updates the graph immediately and offers only types that exist; mobile shows the politician centred with top-five connections and a 'See all connections' control; a politician with no connections shows an empty state."
+covers = ["FR-3", "UX-DR1", "UX-DR2", "UX-DR4"]
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["ux criteria — _bmad-output/initiative-web-of-politics/planning-artifacts/epics.md (Stories 1.3–1.4 Given/When/Then)"]
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/GraphController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/GraphService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/RelationshipRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ConnectionGraphData.java", "frontend/src/pages/PoliticianDetailPage.tsx", "frontend/src/services/api.ts", "frontend/package.json"]
+refine = true
