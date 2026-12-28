@@ -1,0 +1,47 @@
+# Epic 2 entries — build order; `id` is permanent, never reused.
+# next_id = 4
+
+[[entry]]
+id = 1
+type = "story"
+title = "Journalists explore the network graph with pan, zoom and a timeline"
+description = "A journalist opens an advanced exploration view showing the seeded network graph with pan and zoom, and uses a timeline slider to see which connections were active in a selected period."
+verify = "With the seeded graph loaded, the exploration view renders the graph with pan and zoom controls; moving the timeline slider updates the visible connections to the selected period and shows the selected date; a period with no connections shows the empty state; the layout adapts below 768px."
+covers = ["FR-4", "FR-5", "UX-DR1", "UX-DR3", "UX-DR4"]
+invariants = ["INV-1"]
+after = ["1.2"]
+hitl = false
+risk = "high"
+references = ["ux criteria — _bmad-output/initiative-web-of-politics/planning-artifacts/epics.md (Stories 2.1–2.2 Given/When/Then)"]
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/GraphController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/GraphService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/RelationshipRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/model/GraphData.java", "frontend/src/pages/GraphExplorationPage.tsx", "frontend/src/pages/graph-exploration.css", "frontend/src/components/ConnectionGraph.tsx", "frontend/src/services/api.ts", "frontend/package.json"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Journalists export the graph and relationship lists for publication"
+description = "A journalist exports the currently visible, filtered graph as JSON or GDV, downloads a publication package, and downloads a relationship list as CSV for an article or research."
+verify = "With a filtered graph visible, exporting as JSON downloads a file containing the visible nodes, edges, and filter settings; exporting as GDV downloads a Graphviz DOT file; the publication package contains PNG, JSON, CSV, and a README; the relationship CSV contains source and target entities with relationship types and dates."
+covers = ["FR-6", "FR-7", "FR-23", "UX-DR4"]
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["ux criteria — _bmad-output/initiative-web-of-politics/planning-artifacts/epics.md (Stories 2.3–2.4 Given/When/Then)"]
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/GraphController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/GraphService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/GraphExport.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ExportPackage.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/RelationshipEdge.java", "frontend/src/pages/GraphExplorationPage.tsx", "frontend/src/services/api.ts", "frontend/package.json"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Journalists trace paths and filter by entity type"
+description = "A journalist finds paths between any two entities within a chosen hop limit and highlights the path on the graph, and uses an advanced entity-type filter panel with counts and a reset to narrow the view."
+verify = "With the exploration view loaded, entering a source and target with a hop limit returns paths ordered shortest first, and selecting a path highlights its entities and edges; a search with no path within the limit shows the no-path message; unchecking entity types updates the graph immediately and Reset to All Types restores the full view."
+covers = ["FR-18", "FR-20", "UX-DR1", "UX-DR2", "UX-DR4"]
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["ux criteria — _bmad-output/initiative-web-of-politics/planning-artifacts/epics.md (Stories 2.6–2.7 Given/When/Then)"]
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/GraphController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/GraphService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/RelationshipRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/RelationshipPath.java", "frontend/src/pages/GraphExplorationPage.tsx", "frontend/src/services/api.ts", "frontend/package.json"]
+refine = true
