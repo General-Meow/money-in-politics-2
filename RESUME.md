@@ -1,71 +1,91 @@
 # Session checkpoint — resume here
 
-> Temporary checkpoint saved when planning was paused. **Safe to delete after resuming.**
-> Branch: `master` · exact timestamp: see `git log`
+> Checkpoint saved 2026-12-28 (late). **Safe to delete after the next session resumes.**
+> Branch: `master` · HEAD: `117aeef` · working tree: clean
 
-## What this project is
+## Where we are
 
-**The Web of Politics** — a UK political-finance network-visualization platform.
-Planning is set up in BMad, the backend build is repaired, and the ticket tree is ready to populate.
+**Story 1.1 of the Web of Politics initiative is BUILT, verified, and committed** on `master`
+(commit `117aeef`, 49 files, prod +5435/−365 | tests +566/−0). Ticket 1.1 is marked
+`built` via the ticket CLI. Full evidence and AC proof:
 
-## Done (committed)
+`_bmad-output/initiative-web-of-politics/tickets/epic-citizen-explorer-foundation/tickets/story-seed-search-and-donations-result.md`
 
-- **Backend build is green.** `mvn clean package` succeeds and produces
-  `backend-java/graph-core/target/web-of-politics-backend.jar` — the exact jar `docker/Dockerfile.backend` copies.
-  - Fixed along the way: pom parent version pinned, pom moved into `graph-core/`, a nonexistent
-    `org.neo4j:neo4j-jaxrs` dependency removed, 14 missing DTO types added, ~22 source fixes,
-    and a `junit.version` property collision with the Spring Boot BOM resolved (test libs now let the BOM own versions).
-- **Planning artifacts repaired.** `epics.md` (v1.2 · 6 epics · 34 stories) now lives at
-  `_bmad-output/initiative-web-of-politics/planning-artifacts/epics.md`.
-- **Initiative container created** at `_bmad-output/initiative-web-of-politics/initiative-web-of-politics.md`
-  (frontmatter only — no tickets yet).
-- **BMad v7 tooling installed** (`_bmad/method/scripts/`, `_bmad/scripts/`); 33 retired v6-era skill folders removed.
+What the story delivered (all verified live, not just unit-tested):
 
-## Paused mid-task: the Sofia (Product Owner) handoff
+- **Seed pipeline**: real MPs from the parliament.uk Members API + real donations from the
+  Electoral Commission register → Neo4j, with source attribution and fetch date per record.
+  MERGE-idempotent (restart re-seeded 313 → 313 donations, zero duplicates). Seed window is
+  the 60 most-recent donations per recipient (`app.seed.donations-per-recipient`) because the
+  EC CSV endpoint ignores row-limit parameters (INV-2 etiquette).
+- **API**: search (`/api/politicians/search?query=`), detail (`/api/politicians/{id}`),
+  paginated donations (`/api/politicians/{id}/donations?page&size`, 10–20 clamped),
+  dependency-free `/health`. Donation overviews union direct and party-affiliated paths.
+- **UI**: search result cards with disambiguation + real empty state; detail page with
+  FR-2 summary (total, unique donors, date range), top donors with entity-type badges,
+  View All with 15/page pagination, source note with real fetch date; mobile layout
+  (summary above tappable donor cards, 44px targets).
+- **Docker**: `docker-compose.yml` rewritten and actually runnable —
+  `docker compose up --build` serves the app on http://localhost:3000 with real seeded data
+  (nginx proxies `/api`; Neo4j health-gates the backend).
 
-We were slicing the initiative into the BMad ticket tree (initiative → epics → stories).
-The epic-map draft was presented and is **waiting on your decisions below**.
-No ticket files have been created yet — nothing is half-written.
+Verification at close: 24/24 backend tests green (incl. 5 Testcontainers tests against real
+Neo4j 5.20), `npm run build` clean, 16/16 Playwright live UI checks (desktop + 375px mobile),
+screenshots in `.../tickets/epic-citizen-explorer-foundation/evidence/story-1.1/`.
 
-## Decisions waiting on you
+## BLOCKER for tomorrow: pushing to origin will fail until auth is fixed
 
-**1. Ordering — the data question.** The real government-data ingestion (story 6.4) and historical
-loading (6.7) live in Epic 6, *last* in build order. Build Epic 1 first and citizens search an empty graph.
+`git push` to `origin` (git@github.com:General-Meow/money-in-politics-2.git) currently fails:
+**"Permission denied (publickey)"**. Diagnosed 2026-12-28:
 
-- **Sofia's pick:** keep Epic 1 first, but fold a thin "load a minimal seed of real politician + donor
-  data" into its opening story, so the riskiest path (real UK data → graph → UI) is proven on day one.
-  The rest of Epic 6 then weaves in as we go.
-- **Alternative A:** strict 1→6 order, exactly as `epics.md` is written.
-- **Alternative B:** pull a dedicated data-foundation epic to the front.
+- `~/.ssh/id_rsa` exists (RSA-4096, comment "github meow",
+  fingerprint `SHA256:y9VrPSZgJXykwrt06xUaDJc/EngbJPbZQ0CsfuRlC6g`) and IS offered to
+  GitHub, but GitHub rejects it → the key is not registered on the account (or was removed).
+- No `gh` CLI installed; no `~/.git-credentials` (credential.helper=store but the file is
+  absent); ssh-agent not running.
 
-**2. Three flags** (to be recorded as open questions unless you object):
+**Fix options (pick one, ~2 minutes):**
 
-- **Coverage gaps:** FR17 (government ingestion), FR22 (donations from 2005), and FR19 (validation
-  transparency) have no clean single owning epic.
-- **Epic 6 is a grab bag:** 12 stories spanning real features, data foundation, and infra. Lean: adopt
-  as-is now, split only if it bites during slicing.
-- **No success measures:** `epics.md` defines no OKRs, so "Done when" checks have nothing to bind to yet.
+1. Add the existing public key to GitHub: copy `~/.ssh/id_rsa.pub` into
+   https://github.com/settings/keys (as the General-Meow account), then verify with
+   `ssh -T git@github.com` (expect "Hi General-Meow!").
+2. Or generate a fresh key (`ssh-keygen -t ed25519 -C "github meow"`) and add it the same way.
+3. Or switch to HTTPS + a personal access token:
+   `git remote set-url origin https://github.com/General-Meow/money-in-politics-2.git`
+   and let the credential prompt store it.
 
-## Next steps on resume
+## Next steps on resume (in order)
 
-1. You pick the ordering option (and weigh in on the three flags).
-2. Sofia adopts `epics.md` into the initiative container (verbatim FR/NFR/UX-DR IDs), creates the six
-   epic folders + `tickets/tickets.toml`, runs the tree checks, and commits.
-3. Refine Epic 1 and slice its stories; pick the first story to build.
+1. Fix GitHub auth (above), confirm with `ssh -T git@github.com`.
+2. Push: `git push -u origin master` (first push of this branch; nothing has been pushed yet).
+3. If the compose stack is still running from today (`docker compose ps`), either keep it for
+   a demo or stop it: `docker compose down`. Wipe seeded data with `docker compose down -v`.
+4. Pick the next ticket from Epic 1 (see
+   `_bmad-output/initiative-web-of-politics/tickets/epic-citizen-explorer-foundation/tickets/`)
+   and re-enter the dev agent (BUILD route):
+   `uv run --no-cache "_bmad/scripts/render_skill.py" --project-root . --skill .agents/skills/bmad-agent-dev --require-version 2`
 
 ## Key commands
 
-- Build: `cd backend-java/graph-core && mvn clean package`
-- Ticket-tree status: `export PATH="$HOME/.local/bin:$PATH" && uv run "_bmad/method/scripts/tickets.py" --project-root "." status`
-- Re-enter Sofia (PO): `uv run --no-cache "_bmad/scripts/render_skill.py" --project-root "." --skill ".agents/skills/bmad-agent-po" --require-version 2`
+- Full backend test suite (needs Docker; Testcontainers):
+  `cd backend-java/graph-core && DOCKER_HOST=unix:///var/run/docker.sock mvn test`
+  - **Environment note:** Testcontainers on this machine requires `api.version=1.40` in
+    `~/.docker-java.properties` (Docker Engine 29 rejects docker-java's default 1.32).
+    The file is already set up here.
+- Frontend build: `cd frontend && npm run build` (node_modules installed; package-lock committed).
+- Run the whole app: `docker compose up --build` → http://localhost:3000
+  (backend logs the seed run: `docker compose logs backend`).
+- Ticket-tree status:
+  `uv run "_bmad/method/scripts/tickets.py" --project-root . status`
 
-## The epic map (draft — presented, not yet written to the tree)
+## Decisions recorded in the story result file (don't relitigate without reason)
 
-| # | Epic | Stories | Owns |
-|---|------|---------|------|
-| 1 | Citizen Explorer Foundation | 4 | FR1–3 — search, donation overview, quick graph, type filters |
-| 2 | Journalist Investigation Toolkit | 7 | FR4–8, 18, 20, 23 — advanced graph, timeline, exports, pathfinding |
-| 3 | Voting Analysis & Influence Scoring | 4 | FR9, 10, 13, 21 — vote compare, donor alignment, influence scores |
-| 4 | Entity Detail Pages & Relationship Timeline | 3 | FR11, 12 — entity profiles, relationship history |
-| 5 | Community Engagement System | 4 | FR15, 16 — submissions + moderation |
-| 6 | Platform Quality & Accessibility | 12 | FR14, NFR1–13 — performance, GDPR, ingestion, infra |
+- Seed sources: EC donations register + parliament.uk Members API (official only, INV-2).
+- Donations modelled donor → recipient (party or politician); party donations surface on
+  affiliated MPs' overviews via AFFILIATED_WITH.
+- Seed window capped at 60 most-recent donations per recipient (EC endpoint has no working
+  row limit; whole-register fetches would breach etiquette). Widen via config, no code change.
+- SNP registered name is "Scottish National Party (SNP)" (exact-name filter needs it).
+- Worked directly on `master` by Paul's instruction; no feature branches for this story.
+- Downstream interfaces noted in the result file: donor links `/entity/<type lowercase>/<id>`
+  (Epic 4 to implement), donations API shape, `/health` contract.
