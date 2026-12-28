@@ -1,40 +1,43 @@
 package com.moneyinpolitics.webofpolitics.model;
 
-import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
-
-import java.util.List;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
+import com.moneyinpolitics.webofpolitics.dto.TopDonor;
 
 /**
- * Model: Full politician detail with donation overview and quick connections (Epic 1)
+ * Model: full politician detail with donation overview (Epic 1, FR-1/FR-2).
+ *
+ * <p>Flat shape consumed by the detail page: summary block plus donation
+ * summary (total, unique donors, date range) and the top-donors list.
  */
 public class PoliticianDetail {
     private String id;
     private PoliticianSummary summary;
-    private List<TopDonor> topDonors;
-    private BigDecimal totalDonationsReceived;
+    private BigDecimal totalDonationsReceived = BigDecimal.ZERO;
     private int uniqueDonorCount;
-    
-    public void setId(String id) { this.id = id; }
-    public void setSummary(PoliticianSummary summary) { this.summary = summary; }
-    public void addTopDonor(TopDonor donor) { 
-        if (topDonors == null) topDonors = new java.util.ArrayList<>();
-        topDonors.add(donor); 
-    }
-    
-    // Additional getters and setters
-}
+    private LocalDate firstDonationDate;
+    private LocalDate lastDonationDate;
+    /** Date the register data was fetched during seeding (INV-2 source etiquette). */
+    private LocalDate dataFetchedAt;
+    private List<TopDonor> topDonors;
 
-class TopDonor {
-    private String id;
-    private String name;
-    private BigDecimal amount;
-    private EntityType entityType;
-    private java.time.LocalDate donationDate;
-    
+    public String getId() { return id; }
     public void setId(String id) { this.id = id; }
-    public void setName(String name) { this.name = name; }
-    public void setAmount(BigDecimal amount) { this.amount = amount; }
-    public void setEntityType(EntityType type) { this.entityType = type; }
-    public void setDonationDate(java.time.LocalDate date) { this.donationDate = date; }
+    public PoliticianSummary getSummary() { return summary; }
+    public void setSummary(PoliticianSummary summary) { this.summary = summary; }
+    public BigDecimal getTotalDonationsReceived() { return totalDonationsReceived; }
+    public void setTotalDonationsReceived(BigDecimal totalDonationsReceived) { this.totalDonationsReceived = totalDonationsReceived; }
+    public int getUniqueDonorCount() { return uniqueDonorCount; }
+    public void setUniqueDonorCount(int uniqueDonorCount) { this.uniqueDonorCount = uniqueDonorCount; }
+    public LocalDate getFirstDonationDate() { return firstDonationDate; }
+    public void setFirstDonationDate(LocalDate firstDonationDate) { this.firstDonationDate = firstDonationDate; }
+    public LocalDate getLastDonationDate() { return lastDonationDate; }
+    public void setLastDonationDate(LocalDate lastDonationDate) { this.lastDonationDate = lastDonationDate; }
+    public LocalDate getDataFetchedAt() { return dataFetchedAt; }
+    public void setDataFetchedAt(LocalDate dataFetchedAt) { this.dataFetchedAt = dataFetchedAt; }
+    public List<TopDonor> getTopDonors() { return topDonors; }
+    public void setTopDonors(List<TopDonor> topDonors) { this.topDonors = topDonors; }
 }

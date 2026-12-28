@@ -1,38 +1,42 @@
 package com.moneyinpolitics.webofpolitics.repository;
 
 import java.util.List;
-import java.math.BigDecimal;
+
+import com.moneyinpolitics.webofpolitics.dto.DonationOverview;
+import com.moneyinpolitics.webofpolitics.dto.DonationRecord;
+import com.moneyinpolitics.webofpolitics.dto.TopDonor;
 
 /**
- * Repository: Donation data from PostgreSQL (transactional data)
+ * Repository: donation data access for a politician's overview (FR-2).
+ *
+ * <p>Donations reach a politician two ways (Story 1.1 decision):
+ * directly (donor → politician) or via an affiliated party
+ * (donor → party ← politician AFFILIATED_WITH). Every query here must
+ * cover both paths.
  */
 public interface DonationRepository {
+
     /**
-     * Get top donors by amount for a politician
+     * Aggregated overview: total received, unique donor count, date range.
+     * Never null — zeros/null dates when the politician has no donations.
+     */
+    DonationOverview getDonationOverview(String politicianId);
+
+    /**
+     * Top donors by total amount received (direct + via affiliated parties).
+     *
+     * @param limit maximum number of donors to return
      */
     List<TopDonor> getTopDonorsForPolitician(String politicianId, int limit);
-    
+
     /**
-     * Get all donations for a politician (paginated)
+     * One page of the politician's full donation list, most recent first.
+     *
+     * @param pageNum  1-based page number
+     * @param pageSize items per page
      */
-    List<DonationRecord> getAllDonationsForPolitician(String politicianId, 
-                                                     int pageNum, int pageSize);
-}
+    List<DonationRecord> getAllDonationsForPolitician(String politicianId, int pageNum, int pageSize);
 
-class TopDonor {
-    private String donorId;
-    private String donorName;
-    private BigDecimal totalAmount;
-    private java.time.LocalDate firstDonationDate;
-    
-    // Getters and setters
-}
-
-class DonationRecord {
-    private String politicianId;
-    private String donorId;
-    private BigDecimal amount;
-    private java.time.LocalDate dateReceived;
-    
-    // Getters and setters
+    /** Total number of donations (direct + via affiliated parties). */
+    long countAllDonationsForPolitician(String politicianId);
 }

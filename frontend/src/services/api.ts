@@ -4,13 +4,86 @@
 
 const API_BASE = '/api';
 
-export async function searchPoliticians(query: string): Promise<any[]> {
+export interface PoliticianSummary {
+  id: string;
+  name: string;
+  role: string;
+  constituency: string;
+  party: string;
+  jurisdiction: string;
+}
+
+export interface TopDonor {
+  donorId: string;
+  donorName: string;
+  /** Mapped entity type: COMPANY, INDIVIDUAL, POLITICAL_PARTY or DONOR. */
+  entityType: string;
+  /** Raw Electoral Commission donor status, e.g. "Company", "Trade Union". */
+  donorStatus: string;
+  totalAmount: number;
+  donationCount: number;
+  lastDonationDate: string | null;
+}
+
+export interface PoliticianDetail {
+  id: string;
+  summary: PoliticianSummary;
+  totalDonationsReceived: number;
+  uniqueDonorCount: number;
+  firstDonationDate: string | null;
+  lastDonationDate: string | null;
+  /** Date the Electoral Commission data was fetched during seeding. */
+  dataFetchedAt: string | null;
+  topDonors: TopDonor[];
+}
+
+export interface DonationRecord {
+  donationId: string;
+  donorId: string;
+  donorName: string;
+  entityType: string;
+  donorStatus: string;
+  amount: number;
+  date: string | null;
+  accountingUnit: string;
+  viaParty: string | null;
+  /** "politician" when direct, "party" when via an affiliated party. */
+  recipientType: string;
+  source: string;
+}
+
+export interface DonationsPage {
+  donations: DonationRecord[];
+  total: number;
+  page: number;
+  size: number;
+  totalPages: number;
+}
+
+export async function searchPoliticians(query: string): Promise<PoliticianSummary[]> {
   const response = await fetch(`${API_BASE}/politicians/search?query=${encodeURIComponent(query)}`);
+  if (!response.ok) {
+    throw new Error(`Search failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 
-export async function getPoliticianDetails(id: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/politicians/${id}`);
+export async function getPoliticianDetails(id: string): Promise<PoliticianDetail> {
+  const response = await fetch(`${API_BASE}/politicians/${encodeURIComponent(id)}`);
+  if (!response.ok) {
+    throw new Error(`Politician lookup failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
+/** FR-2: one page (10-20 items) of a politician's full donation list. */
+export async function getPoliticianDonations(id: string, page: number, size: number): Promise<DonationsPage> {
+  const response = await fetch(
+    `${API_BASE}/politicians/${encodeURIComponent(id)}/donations?page=${page}&size=${size}`
+  );
+  if (!response.ok) {
+    throw new Error(`Donations lookup failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 
@@ -25,7 +98,7 @@ export async function exportGraphSnapshot(format: string): Promise<any> {
   return response.blob(); // Returns binary data
 }
 
-export async function exportRelationships(format: string, entityIds: string[]): Promise<string> {
+export async function exportRelationships(format: string, entityIds: string[]): Promise<void> {
   const response = await fetch(`${API_BASE}/graph/export/relationships?format=${format}&entityIds=${encodeURIComponent(entityIds.join(','))}`);
   const blob = await response.blob();
   const url = window.URL.createObjectURL(blob);

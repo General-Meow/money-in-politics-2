@@ -7,10 +7,12 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Politician Controller - Handles politician search and detail pages (FR1, FR2)
+ *
+ * <p>CORS is handled globally by the WebMvcConfigurer in WebofPoliticsApplication;
+ * a per-controller {@code @CrossOrigin(origins = "*")} would conflict with it.
  */
 @RestController
 @RequestMapping("/api/politicians")
-@CrossOrigin(origins = "*")
 public class PoliticianController {
 
     @Autowired
@@ -23,7 +25,6 @@ public class PoliticianController {
      */
     @GetMapping("/search")
     public ResponseEntity<?> searchPoliticians(@RequestParam String query) {
-        // Implementation to follow Story 1.1
         return ResponseEntity.ok(politicianService.searchByQuery(query));
     }
 
@@ -34,7 +35,21 @@ public class PoliticianController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<?> getPoliticianDetails(@PathVariable String id) {
-        // Implementation to follow Story 1.1, 1.2, 1.3
         return ResponseEntity.ok(politicianService.getDetails(id));
+    }
+
+    /**
+     * Get one page of a politician's full donation list (FR-2 pagination).
+     * Page size is clamped to the 10-20 item contract; unknown politicians 404.
+     *
+     * @param id     Politician unique identifier
+     * @param page   1-based page number (default 1)
+     * @param size   items per page, clamped to 10-20 (default 15)
+     */
+    @GetMapping("/{id}/donations")
+    public ResponseEntity<?> getPoliticianDonations(@PathVariable String id,
+                                                    @RequestParam(defaultValue = "1") int page,
+                                                    @RequestParam(defaultValue = "15") int size) {
+        return ResponseEntity.ok(politicianService.getDonationsPage(id, page, size));
     }
 }

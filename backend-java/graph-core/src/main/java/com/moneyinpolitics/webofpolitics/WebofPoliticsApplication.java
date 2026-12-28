@@ -33,8 +33,10 @@ public class WebofPoliticsApplication {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
+                // allowedOrigins("*") is rejected when allowCredentials is true;
+                // origin patterns are the supported way to combine the two.
                 registry.addMapping("/**")
-                    .allowedOrigins("*")
+                    .allowedOriginPatterns("*")
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")
                     .allowCredentials(true);

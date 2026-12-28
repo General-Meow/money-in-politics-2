@@ -37,7 +37,7 @@ export function CommunitySubmissionsPage() {
             <h4>{item.sourceEntityName} → {item.targetEntityName}</h4>
             <p><strong>Type:</strong> {item.relationshipType}</p>
             <p><strong>Evidence:</strong> {item.evidence}</p>
-            <button onClick={() => /* Review submission */}>Review</button>
+            <button onClick={() => { /* TODO Epic 5: review submission */ }}>Review</button>
           </div>
         ))}
       </div>

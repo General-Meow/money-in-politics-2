@@ -41,7 +41,7 @@ export function EntityDetailPage() {
       <section className="connections-section">
         <h2>Connected Entities</h2>
         <ul>
-          {entity.connections?.map(conn => (
+          {entity.connections?.map((conn: any) => (
             <li key={conn.id}>
               <a href={`/entity/${conn.entityType.toLowerCase()}/${conn.id}`}>
                 {conn.name} ({conn.relationshipType})

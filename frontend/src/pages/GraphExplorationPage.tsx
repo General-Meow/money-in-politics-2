@@ -47,7 +47,7 @@ export function GraphExplorationPage() {
       </div>
 
       {/* Export options */}
-      <button className="btn-primary" onClick={() => /* Export graph snapshot */}>Export Graph (JSON/GDV)</button>
+      <button className="btn-primary" onClick={() => { /* TODO Epic 2: export graph snapshot */ }}>Export Graph (JSON/GDV)</button>
     </div>
   );
 }

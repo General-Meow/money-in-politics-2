@@ -1,60 +1,162 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { searchPoliticians, PoliticianSummary } from '../services/api';
+import './politician.css';
 
 /**
- * Page: Politician Search - Citizen can search for any politician (FR1)
- * Epic 1: Citizen Explorer Foundation
+ * FR-1: search real UK politicians by name or constituency and pick a
+ * result from a list. Every result shows party and constituency/jurisdiction
+ * so same-name politicians are disambiguated (AC1).
  */
 export function PoliticianSearchPage() {
   const [query, setQuery] = useState('');
-  const navigate = useNavigate();
+  const [results, setResults] = useState<PoliticianSummary[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Sequence guard: only the most recent request may publish results, so a
+  // slow earlier response can never overwrite a newer search's list.
+  const latestRequest = useRef(0);
 
-  const handleSearch = async () => {
-    if (!query.trim()) return;
-    
+  const runSearch = async (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
+    if (!trimmed) {
+      return;
+    }
+    const requestId = ++latestRequest.current;
+    setLoading(true);
+    setError(null);
     try {
-      const response = await fetch(`/api/politicians/search?query=${encodeURIComponent(query)}`);
-      const data = await response.json();
-      
-      if (data.results && data.results.length > 0) {
-        navigate(`/politician/${data.results[0].id}`, { state: { searchResults: data.results } });
-      } else {
-        alert('No politicians found.');
+      const data = await searchPoliticians(trimmed);
+      if (requestId === latestRequest.current) {
+        setResults(data);
       }
-    } catch (error) {
-      console.error('Search failed:', error);
+    } catch (err) {
+      console.error('Search failed:', err);
+      if (requestId === latestRequest.current) {
+        setResults(null);
+        setError('Search failed. Please try again.');
+      }
+    } finally {
+      if (requestId === latestRequest.current) {
+        setLoading(false);
+      }
     }
   };
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    runSearch(query);
+  };
+
+  const popularSearches = [
+    { name: 'Wes Streeting' },
+    { name: 'Angela Rayner' },
+    { name: 'Yvette Cooper' },
+  ];
+
   return (
     <div className="search-page">
-      <h1>Find a Politician</h1>
-      <p className="subtitle">Search by politician name or constituency across all UK jurisdictions</p>
-      
-      <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
+      <header className="search-header">
+        <h1>Find your MP</h1>
+        <p className="search-subtitle">
+          Search by name or constituency. Donation data comes from the
+          Electoral Commission's regulated donations register.
+        </p>
+      </header>
+
+      <form onSubmit={handleSearch} className="search-form" role="search">
+        <label htmlFor="politician-search" className="visually-hidden">
+          Search politicians by name or constituency
+        </label>
         <input
-          type="text"
-          placeholder="Search for politician (e.g., 'Smith' or 'Hampstead and Kilburn')"
+          id="politician-search"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="search-input"
-          aria-label="Politician search query"
+          placeholder="e.g. Streeting or Ilford North"
+          autoComplete="off"
+          enterKeyHint="search"
         />
-        <button type="submit">Search</button>
+        <button type="submit" disabled={loading || !query.trim()}>
+          {loading ? 'Searching…' : 'Search'}
+        </button>
       </form>
 
-      <div className="quick-search-section mobile-hidden">
-        <h3>Popular Searches</h3>
-        <ul>
-          <li><button onClick={() => { setQuery('Starmer'); handleSearch(); }}>Keir Starmer (Labour)</button></li>
-          <li><button onClick={() => { setQuery('Kinnock'); handleSearch(); }}>Jim Kinnock (SNP)</button></li>
-        </ul>
+      <div className="popular-searches">
+        <span className="popular-label">Popular:</span>
+        {popularSearches.map((p) => (
+          <button
+            key={p.name}
+            type="button"
+            className="popular-chip"
+            disabled={loading}
+            onClick={() => {
+              setQuery(p.name);
+              runSearch(p.name);
+            }}
+          >
+            {p.name}
+          </button>
+        ))}
       </div>
 
-      <div className="empty-state" style={{ display: 'none' }}>
-        <h2>No politicians found</h2>
-        <p>Try searching by politician name or constituency</p>
-      </div>
+      <section className="search-results" aria-live="polite" aria-busy={loading}>
+        {loading && <p className="status-message">Searching…</p>}
+
+        {!loading && error && <p className="status-message error">{error}</p>}
+
+        {!loading && !error && results === null && (
+          <div className="empty-state">
+            <p>Search for a politician by name or constituency to get started.</p>
+          </div>
+        )}
+
+        {!loading && !error && results !== null && results.length === 0 && (
+          <div className="empty-state" role="status">
+            <p className="empty-title">No politicians found.</p>
+            <p>
+              Try a different spelling, part of a name, or a constituency name
+              (for example &ldquo;Ilford North&rdquo;). Only MPs and peers
+              covered by the parliament.uk members data are included.
+            </p>
+          </div>
+        )}
+
+        {!loading && !error && results !== null && results.length > 0 && (
+          <>
+            <p className="results-count">
+              {results.length} {results.length === 1 ? 'politician' : 'politicians'} found
+            </p>
+            <ul className="result-list">
+              {results.map((politician) => (
+                <li key={politician.id}>
+                  {/* Single-destination card: one link wraps the whole result. */}
+                  <Link
+                    className="result-card"
+                    to={`/politician/${encodeURIComponent(politician.id)}`}
+                  >
+                    <article>
+                      <h2 className="result-name">{politician.name}</h2>
+                      <p className="result-meta">
+                        <span className="result-role">{politician.role}</span>
+                        {politician.party && (
+                          <span className="result-party">{politician.party}</span>
+                        )}
+                      </p>
+                      <p className="result-constituency">
+                        {politician.constituency}
+                        {politician.jurisdiction && (
+                          <span className="result-jurisdiction"> ({politician.jurisdiction})</span>
+                        )}
+                      </p>
+                    </article>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
     </div>
   );
 }

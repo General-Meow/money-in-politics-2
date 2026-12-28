@@ -1,0 +1,188 @@
+package com.moneyinpolitics.webofpolitics.seed;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Locale;
+
+import org.neo4j.driver.Driver;
+import org.neo4j.driver.Session;
+import org.springframework.stereotype.Repository;
+
+/**
+ * Write side of the seed loader (Story 1.1, FR-1).
+ *
+ * <p>Every write is a MERGE keyed on a stable id (member id, party slug,
+ * EC register reference), so the loader is re-runnable against a populated
+ * graph without duplicating records (ticket risk check). Each record stores
+ * source attribution and fetch date (INV-2).
+ */
+@Repository
+public class SeedGraphRepository {
+
+    public static final String SOURCE_PARLIAMENT = "parliament.uk member data (Members API)";
+    public static final String SOURCE_EC_REGISTER = "Electoral Commission donations register";
+
+    private final Driver driver;
+
+    public SeedGraphRepository(Driver driver) {
+        this.driver = driver;
+    }
+
+    /** Uniqueness constraints that make re-runs idempotent. */
+    public void ensureConstraints() {
+        try (Session session = driver.session()) {
+            session.run("CREATE CONSTRAINT politician_id_unique IF NOT EXISTS "
+                    + "FOR (p:Politician) REQUIRE p.id IS UNIQUE");
+            session.run("CREATE CONSTRAINT party_id_unique IF NOT EXISTS "
+                    + "FOR (pa:PoliticalParty) REQUIRE pa.id IS UNIQUE");
+            session.run("CREATE CONSTRAINT donor_id_unique IF NOT EXISTS "
+                    + "FOR (d:Donor) REQUIRE d.id IS UNIQUE");
+            session.run("CREATE CONSTRAINT donation_ecref_unique IF NOT EXISTS "
+                    + "FOR (don:Donation) REQUIRE don.ecRef IS UNIQUE");
+        }
+    }
+
+    public void upsertPolitician(String id, String name, String role, String constituency,
+                                 String party, String jurisdiction, Instant fetchedAt) {
+        try (Session session = driver.session()) {
+            session.run("""
+                    MERGE (p:Politician {id: $id})
+                    SET p.name = $name, p.role = $role,
+                        p.constituency = $constituency, p.party = $party,
+                        p.jurisdiction = $jurisdiction,
+                        p.source = $source, p.fetchedAt = datetime($fetchedAt)
+                    """, java.util.Map.of(
+                    "id", id,
+                    "name", name,
+                    "role", role,
+                    "constituency", constituency == null ? "" : constituency,
+                    "party", party == null ? "" : party,
+                    "jurisdiction", jurisdiction,
+                    "source", SOURCE_PARLIAMENT,
+                    "fetchedAt", fetchedAt.toString()));
+        }
+    }
+
+    public void upsertParty(String id, String name, Instant fetchedAt) {
+        try (Session session = driver.session()) {
+            session.run("""
+                    MERGE (pa:PoliticalParty {id: $id})
+                    SET pa.name = $name,
+                        pa.source = $source, pa.fetchedAt = datetime($fetchedAt)
+                    """, java.util.Map.of(
+                    "id", id,
+                    "name", name,
+                    "source", "party names from " + SOURCE_PARLIAMENT + " and " + SOURCE_EC_REGISTER,
+                    "fetchedAt", fetchedAt.toString()));
+        }
+    }
+
+    public void affiliatePoliticianToParty(String politicianId, String partyId) {
+        try (Session session = driver.session()) {
+            session.run("""
+                    MATCH (p:Politician {id: $politicianId})
+                    MATCH (pa:PoliticalParty {id: $partyId})
+                    MERGE (p)-[:AFFILIATED_WITH]->(pa)
+                    """, java.util.Map.of("politicianId", politicianId, "partyId", partyId));
+        }
+    }
+
+    /**
+     * @param entityType mapped entity type name (COMPANY, INDIVIDUAL, POLITICAL_PARTY, DONOR)
+     */
+    public void upsertDonor(String id, String name, String entityType, String donorStatus, Instant fetchedAt) {
+        try (Session session = driver.session()) {
+            session.run("""
+                    MERGE (d:Donor {id: $id})
+                    SET d.name = $name, d.entityType = $entityType, d.donorStatus = $donorStatus,
+                        d.source = $source, d.fetchedAt = datetime($fetchedAt)
+                    """, java.util.Map.of(
+                    "id", id,
+                    "name", name,
+                    "entityType", entityType,
+                    "donorStatus", donorStatus == null ? "" : donorStatus,
+                    "source", SOURCE_EC_REGISTER,
+                    "fetchedAt", fetchedAt.toString()));
+        }
+    }
+
+    /**
+     * Upsert one registered donation and its donor/recipient edges.
+     *
+     * @param recipientLabel {@code "Politician"} or {@code "PoliticalParty"}
+     * @param recipientId    stable id of the recipient node
+     */
+    public void upsertDonation(String ecRef, String donorId, String donorName, String entityType,
+                               String donorStatus, String recipientLabel, String recipientId,
+                               double amount, LocalDate date, String accountingUnit,
+                               String recipientType, Instant fetchedAt) {
+        // recipientLabel is one of two fixed literals chosen here — never user input.
+        String matchRecipient = "PoliticalParty".equals(recipientLabel)
+                ? "MATCH (r:PoliticalParty {id: $recipientId})"
+                : "MATCH (r:Politician {id: $recipientId})";
+        String cypher = """
+                MERGE (don:Donation {ecRef: $ecRef})
+                SET don.amount = $amount,
+                    don.dateReceived = date($date),
+                    don.currency = 'GBP',
+                    don.accountingUnit = $accountingUnit,
+                    don.recipientType = $recipientType,
+                    don.source = $source,
+                    don.fetchedAt = datetime($fetchedAt)
+                WITH don
+                MERGE (d:Donor {id: $donorId})
+                SET d.name = $donorName, d.entityType = $entityType, d.donorStatus = $donorStatus
+                MERGE (d)-[:FROM_DONOR]->(don)
+                WITH don, d
+                """ + matchRecipient + """
+                MERGE (don)-[:TO_RECIPIENT]->(r)
+                """;
+        java.util.Map<String, Object> params = new java.util.HashMap<>();
+        params.put("ecRef", ecRef);
+        params.put("amount", amount);
+        params.put("date", date == null ? null : date.toString());
+        params.put("accountingUnit", accountingUnit == null ? "" : accountingUnit);
+        params.put("recipientType", recipientType);
+        params.put("source", SOURCE_EC_REGISTER);
+        params.put("fetchedAt", fetchedAt.toString());
+        params.put("donorId", donorId);
+        params.put("donorName", donorName == null ? "" : donorName);
+        params.put("entityType", entityType);
+        params.put("donorStatus", donorStatus == null ? "" : donorStatus);
+        params.put("recipientId", recipientId);
+        try (Session session = driver.session()) {
+            session.run(cypher, params);
+        }
+    }
+
+    /** Stable node id for an EC party name. */
+    public static String partyId(String partyName) {
+        return "party-" + slug(partyName);
+    }
+
+    /** Stable node id for an EC donor: EC donor id when present, else name slug. */
+    public static String donorId(String ecDonorId, String donorName) {
+        if (ecDonorId != null && !ecDonorId.isBlank()) {
+            return "donor-ec-" + ecDonorId.trim();
+        }
+        return "donor-name-" + slug(donorName);
+    }
+
+    static String slug(String value) {
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+    }
+
+    /**
+     * Map an EC DonorStatus to the platform EntityType name used for badges.
+     * Ticket FR-2 badges: Company, Individual, Political Party; anything else
+     * falls back to DONOR (the raw DonorStatus is kept for display).
+     */
+    public static String mapEntityType(String donorStatus) {
+        if (donorStatus == null) return "DONOR";
+        String s = donorStatus.toLowerCase(Locale.ROOT);
+        if (s.contains("company")) return "COMPANY";
+        if (s.contains("individual")) return "INDIVIDUAL";
+        if (s.contains("party")) return "POLITICAL_PARTY";
+        return "DONOR";
+    }
+}

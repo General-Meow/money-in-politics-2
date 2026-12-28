@@ -1,27 +1,37 @@
-version: '3.8'
+# ===================================================================
+# The Web of Politics - local stack
+#   docker compose up --build
+#
+#   frontend: http://localhost:3000  (nginx proxies /api -> backend)
+#   backend:  http://localhost:8080  (/health, /api/politicians/...)
+#
+# The backend seeds real data on startup from the parliament.uk
+# Members API and the Electoral Commission donations register
+# (outbound internet required). Seeding is idempotent - re-running
+# `docker compose up` never duplicates records.
+# ===================================================================
 
 services:
-  # Neo4j Graph Database (relationships storage)
+  # Neo4j graph database (relationships storage)
   neo4j:
-    image: neo4j:5.10
+    image: neo4j:5.20-community
     container_name: web-of-politics-neo4j
     ports:
       - "7687:7687"
+      - "7474:7474"
     environment:
       - NEO4J_AUTH=neo4j/password
-      - NEO4J_dbms_memdump=false
     volumes:
       - neo4j_data:/data
-      - neo4j_import:/import
     healthcheck:
-      test: ["CMD-SHELL", "grep -q 'Ready' /tmp/ready"]
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p password 'RETURN 1' || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 3
+      retries: 12
 
-  # PostgreSQL for transactional data
+  # PostgreSQL for transactional data (used by later epics)
   postgres:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: web-of-politics-postgres
     ports:
       - "5432:5432"
@@ -42,34 +52,42 @@ services:
   # Backend Java Spring Boot service
   backend:
     build:
-      context: ./backend-java/graph-core
-      dockerfile: Dockerfile
-      target: final-stage
+      context: .
+      dockerfile: docker/Dockerfile.backend
     container_name: web-of-politics-backend
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/web_of_politics
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
-      SPRING_NEOMDB_URI: bolt://neo4j:7687
+      SPRING_PROFILES_ACTIVE: prod
+      # application-prod.properties builds the URI as bolt://${NEO4J_URI}
+      NEO4J_URI: neo4j:7687
+      SPRING_NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: password
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      REDIS_HOST: redis
+      SPRING_DATA_REDIS_HOST: redis
     depends_on:
-      - neo4j
-      - postgres
-    volumes:
-      - ./backend-java/graph-core:/app
+      neo4j:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
 
-  # Frontend React application (static served by backend or nginx)
+  # Frontend React application (nginx, proxies /api to backend)
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.frontend
     container_name: web-of-politics-frontend
+    ports:
+      - "3000:80"
     depends_on:
       - backend
 

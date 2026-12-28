@@ -45,10 +45,12 @@
     <!-- Dependency Management -->
     <dependencyManagement>
         <dependencies>
+            <!-- 1.20.x: docker-java negotiates the daemon API version; 1.19.x pins
+                 API 1.32, which Docker Engine 29+ rejects (minimum 1.40). -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
-                <version>1.19.0</version>
+                <version>1.20.6</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -120,15 +122,18 @@
         <!-- Testcontainers for local testing -->
         <dependency>
             <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
             <artifactId>neo4j</artifactId>
-            <version>1.19.0</version>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
-            <version>1.19.0</version>
             <scope>test</scope>
         </dependency>
 
@@ -154,6 +159,13 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-text</artifactId>
             <version>1.11.0</version>
+        </dependency>
+
+        <!-- Apache Commons CSV: parsing the Electoral Commission donations register export -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>1.10.0</version>
         </dependency>
     </dependencies>
 

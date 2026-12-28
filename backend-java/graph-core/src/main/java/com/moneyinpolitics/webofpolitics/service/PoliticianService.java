@@ -1,6 +1,7 @@
 package com.moneyinpolitics.webofpolitics.service;
 
 import com.moneyinpolitics.webofpolitics.dto.ConnectionGraphData;
+import com.moneyinpolitics.webofpolitics.dto.DonationsPage;
 import com.moneyinpolitics.webofpolitics.dto.EntitySummary;
 import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
 import com.moneyinpolitics.webofpolitics.model.PoliticianDetail;
@@ -25,6 +26,16 @@ public interface PoliticianService {
      * @return PoliticianDetail DTO with summary and top donors
      */
     PoliticianDetail getDetails(String id);
+
+    /**
+     * Get one page of a politician's full donation list (FR-2 pagination).
+     * Page size is clamped to the 10-20 item contract.
+     * @param id Politician unique identifier
+     * @param page 1-based page number
+     * @param size requested items per page
+     * @return DonationsPage with items, total and page metadata
+     */
+    DonationsPage getDonationsPage(String id, int page, int size);
 
     /**
      * Get connected entities list for a politician

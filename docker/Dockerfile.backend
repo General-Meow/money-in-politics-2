@@ -1,12 +1,13 @@
 # ===================================================================
 # The Web of Politics Backend - Multi-stage Dockerfile
+# Build context: repository root (see docker-compose.yml)
 # ===================================================================
 
 FROM maven:3.9-eclipse-temurin-17 AS build-stage
 WORKDIR /app
-COPY pom.xml .
-COPY src ./src
-RUN mvn clean package -DskipTests
+COPY backend-java/graph-core/pom.xml ./pom.xml
+COPY backend-java/graph-core/src ./src
+RUN mvn -q clean package -DskipTests
 
 FROM eclipse-temurin:17-jre-alpine AS final-stage
 WORKDIR /app

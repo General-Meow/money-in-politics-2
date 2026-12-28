@@ -1,0 +1,541 @@
+/*
+ * Story 1.1 — politician search & detail pages (FR-1, FR-2, UX-DR4).
+ * Mobile-first; the global 44px touch-target rule in index.css covers
+ * buttons, links and inputs below 768px.
+ */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Search page ---------- */
+
+.search-page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.search-header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.search-subtitle {
+  color: #6b7280;
+  margin-bottom: 1.25rem;
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-form input[type="search"] {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+}
+
+.search-form button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.search-form button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.search-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.popular-searches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.popular-label {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.popular-chip {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--color-dark);
+}
+
+.popular-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.search-results {
+  margin-top: 1.5rem;
+}
+
+.results-count {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.status-message {
+  padding: 1rem;
+  color: #6b7280;
+}
+
+.status-message.error {
+  color: var(--color-danger);
+}
+
+.empty-state {
+  padding: 1.5rem 1rem;
+  background: white;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+  color: #4b5563;
+}
+
+.empty-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: var(--color-dark);
+}
+
+/* Result cards: single-destination, the whole card is one link. */
+
+.result-list {
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.result-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.result-card article {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.result-card:hover article,
+.result-card:focus-visible article {
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+}
+
+.result-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.result-name {
+  font-size: 1.15rem;
+  margin: 0 0 0.25rem;
+  color: var(--color-dark);
+}
+
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+
+.result-role {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.result-party {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: #eff6ff;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+}
+
+.result-constituency {
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+.result-jurisdiction {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+/* ---------- Detail page ---------- */
+
+.detail-page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--color-primary);
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.politician-header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.politician-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.politician-role {
+  color: #6b7280;
+}
+
+.politician-party {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: #eff6ff;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+}
+
+.politician-constituency {
+  color: #4b5563;
+  margin-top: 0.15rem;
+}
+
+.politician-jurisdiction {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+/* Donation summary (FR-2) */
+
+.donation-summary {
+  margin-top: 1.5rem;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.summary-stat dt {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin-bottom: 0.15rem;
+}
+
+.summary-stat .summary-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--color-dark);
+}
+
+.summary-range {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+}
+
+.source-note {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 0.75rem;
+}
+
+/* Top donors / donation cards */
+
+.top-donors {
+  margin-top: 1.5rem;
+}
+
+.donor-list {
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.donor-card {
+  container-type: inline-size;
+  position: relative;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+}
+
+/* Stretched link: the donor name link covers the whole card, so the card
+   is tappable on mobile without nesting interactive elements. */
+.donor-card .donor-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.donor-card a:not(.donor-link) {
+  position: relative;
+  z-index: 1;
+}
+
+.donor-name {
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+}
+
+.donor-link {
+  color: var(--color-dark);
+  text-decoration: none;
+}
+
+.donor-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.entity-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.badge-company {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.badge-individual {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.badge-political_party,
+.badge-political-party {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-lobbying_firm,
+.badge-lobbying-firm {
+  background: #fdf2f8;
+  color: #be185d;
+}
+
+.badge-donor {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.donor-amount {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-dark);
+  margin-bottom: 0.2rem;
+}
+
+.donor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.donor-status {
+  font-style: italic;
+}
+
+.view-all-button,
+.collapse-button {
+  margin-top: 1rem;
+  padding: 0.6rem 1.4rem;
+  font-size: 0.95rem;
+  background: white;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.view-all-button:hover,
+.collapse-button:hover {
+  background: #eff6ff;
+}
+
+/* Full donation list */
+
+.all-donations {
+  margin-top: 1.5rem;
+}
+
+.all-donations-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.donation-table {
+  list-style: none;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.donation-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.95rem;
+}
+
+.donation-row:last-child {
+  border-bottom: none;
+}
+
+.donation-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.via-party {
+  font-size: 0.78rem;
+  color: #6b7280;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+}
+
+.donation-row-amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.donation-row-date {
+  color: #6b7280;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+/* Pagination (AC4) */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pagination button {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--color-dark);
+}
+
+.pagination button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pagination-status {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.empty-note {
+  color: #6b7280;
+  padding: 0.75rem 0;
+}
+
+/* ---------- Mobile (<768px, UX-DR4) ---------- */
+
+@media (max-width: 768px) {
+  .search-form {
+    flex-direction: column;
+  }
+
+  .donation-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .donation-row-amount {
+    font-size: 1.05rem;
+  }
+
+  .summary-stats {
+    grid-template-columns: 1fr;
+  }
+}
