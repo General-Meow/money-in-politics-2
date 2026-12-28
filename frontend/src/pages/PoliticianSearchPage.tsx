@@ -62,6 +62,10 @@ export function PoliticianSearchPage() {
           Search by name or constituency. Donation data comes from the
           Electoral Commission's regulated donations register.
         </p>
+        <p className="search-subtitle">
+          Journalists and researchers:{' '}
+          <Link to="/graph/explore">explore the network graph</Link>.
+        </p>
       </header>
 
       <form onSubmit={handleSearch} className="search-form" role="search">

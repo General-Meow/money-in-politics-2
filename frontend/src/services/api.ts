@@ -110,9 +110,33 @@ export async function getPoliticianDonations(id: string, page: number, size: num
   return response.json();
 }
 
-export async function exploreGraph(centerNode: string, entityType?: string): Promise<any> {
-  const url = entityType ? `${API_BASE}/graph/explore/${centerNode}?entityType=${entityType}` : `${API_BASE}/graph/explore/${centerNode}`;
-  const response = await fetch(url);
+/** Story 2.1: advanced exploration graph — centre node plus immediate neighbours. */
+export interface ExploreNode {
+  id: string;
+  label: string;
+  entityType: string;
+}
+
+export interface ExploreEdge {
+  source: string;
+  target: string;
+  relationshipType: string;
+  /** ISO date the relationship started; null when undated (e.g. party affiliation). */
+  startDate: string | null;
+}
+
+export interface ExploreGraphData {
+  centerNodeId: string;
+  centerEntityName: string;
+  nodes: ExploreNode[];
+  edges: ExploreEdge[];
+}
+
+export async function getExploreGraph(centerNodeId: string): Promise<ExploreGraphData> {
+  const response = await fetch(`${API_BASE}/graph/explore/${encodeURIComponent(centerNodeId)}`);
+  if (!response.ok) {
+    throw new Error(`Graph exploration lookup failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 

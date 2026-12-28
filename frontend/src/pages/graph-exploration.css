@@ -1,16 +1,12 @@
-/* Graph Exploration Page Styles */
+/* Graph Exploration Page Styles (Story 2.1) */
 
-.timeline-controls {
-  position: sticky;
-  top: 0;
-  background: white;
-  padding: 1rem;
-  z-index: 10;
+.graph-exploration-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
 }
 
-#graph-container {
-  width: 100%;
-  height: calc(100vh - 250px);
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+.graph-exploration-intro {
+  color: #4b5563;
+  max-width: 60ch;
 }

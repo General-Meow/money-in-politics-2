@@ -1,7 +1,8 @@
 package com.moneyinpolitics.webofpolitics.controller;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
+
+import com.moneyinpolitics.webofpolitics.service.GraphService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,16 +11,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Graph Exploration Controller - Handles network visualization APIs (FR4, FR5)
+ *
+ * <p>CORS is handled globally by the WebMvcConfigurer in WebofPoliticsApplication;
+ * a per-controller {@code @CrossOrigin(origins = "*")} would conflict with it.
  */
 @RestController
 @RequestMapping("/api/graph")
-@CrossOrigin(origins = "*")
 public class GraphController {
-    
+
+    private final GraphService graphService;
+
+    public GraphController(GraphService graphService) {
+        this.graphService = graphService;
+    }
+
     @GetMapping("/explore/{centerNode}")
     public ResponseEntity<?> exploreGraph(@PathVariable String centerNode) {
         // Story 2.1 - Advanced Graph Exploration with Pan/Zoom
-        return ResponseEntity.ok("{\"status\": \"graph loaded\", \"nodes\": 0}");
+        return ResponseEntity.ok(graphService.exploreGraph(centerNode));
     }
 
     @GetMapping("/timeline")
