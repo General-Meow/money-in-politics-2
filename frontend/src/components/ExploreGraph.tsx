@@ -6,6 +6,15 @@ import {
   PoliticianSummary,
   searchPoliticians,
 } from '../services/api';
+import {
+  buildGdvDot,
+  buildPublicationPackage,
+  buildRelationshipsCsv,
+  buildSnapshotJson,
+  downloadBlob,
+  exportFilename,
+  relationshipsFilename,
+} from '../services/graphExport';
 import './explore-graph.css';
 
 const VIEW_W = 900;
@@ -62,6 +71,8 @@ export function ExploreGraph() {
   const [error, setError] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR);
   const [view, setView] = useState<View>({ tx: 0, ty: 0, k: 1 });
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -240,6 +251,52 @@ export function ExploreGraph() {
   });
   const hasVisibleConnections = visibleEdges.length > 0;
 
+  // Story 2.2: exports capture the current view state (visible edges, zoom/pan,
+  // timeline year) — filters applied are recorded in the export metadata.
+  const runExport = async (kind: 'json' | 'gdv' | 'csv' | 'package') => {
+    if (!data) return;
+    setExporting(true);
+    setExportStatus(null);
+    try {
+      if (kind === 'json') {
+        const json = buildSnapshotJson(data, visibleEdges, positions, view, selectedYear);
+        const name = exportFilename(data, 'json');
+        downloadBlob(new Blob([json], { type: 'application/json' }), name);
+        setExportStatus(`Exported ${name}`);
+      } else if (kind === 'gdv') {
+        const dot = buildGdvDot(data, visibleEdges, positions, view);
+        const name = exportFilename(data, 'gv');
+        downloadBlob(new Blob([dot], { type: 'text/vnd.graphviz' }), name);
+        setExportStatus(`Exported ${name}`);
+      } else if (kind === 'csv') {
+        const csv = buildRelationshipsCsv(data, visibleEdges);
+        const name = relationshipsFilename(data);
+        downloadBlob(new Blob([csv], { type: 'text/csv' }), name);
+        setExportStatus(`Exported ${name}`);
+      } else {
+        if (!svgRef.current) throw new Error('Graph not rendered');
+        const blob = await buildPublicationPackage(
+          data,
+          visibleEdges,
+          positions,
+          view,
+          selectedYear,
+          svgRef.current,
+        );
+        const name = `publication-${data.centerNodeId}-${new Date()
+          .toISOString()
+          .replace(/\..+Z$/, '')
+          .replace(/:/g, '-')}.zip`;
+        downloadBlob(blob, name);
+        setExportStatus(`Exported ${name}`);
+      }
+    } catch {
+      setExportStatus('Could not prepare the export. Please try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="explore-graph">
       <div className="explore-toolbar">
@@ -365,6 +422,46 @@ export function ExploreGraph() {
                 <p className="explore-empty-title">No connections found for this time period</p>
                 <p>Try sliding forward or backward, or select a different year.</p>
               </div>
+            )}
+          </div>
+
+          <div className="explore-export" aria-label="Export options">
+            <h2>Export</h2>
+            <div className="explore-export-buttons">
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => runExport('json')}
+              >
+                Export JSON
+              </button>
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => runExport('gdv')}
+              >
+                Export GDV
+              </button>
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => runExport('csv')}
+              >
+                Download relationships (CSV)
+              </button>
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => runExport('package')}
+              >
+                Export for Publication
+              </button>
+            </div>
+            {exporting && <p className="status-message" role="status">Preparing export…</p>}
+            {exportStatus && (
+              <p className={exportStatus.startsWith('Could not') ? 'status-message error' : 'status-message'} role="status">
+                {exportStatus}
+              </p>
             )}
           </div>
 

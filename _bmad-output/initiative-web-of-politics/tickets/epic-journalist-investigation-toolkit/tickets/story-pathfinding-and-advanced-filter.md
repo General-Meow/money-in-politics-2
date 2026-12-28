@@ -68,3 +68,4 @@ Verify: with the seeded exploration view loaded, run a path search between two s
 
 - Parked (epic Notes): the "Industry" filter section is deferred — no industry data exists in the seed; the panel ships with type counts, Reset to All Types, and FROM-type highlighting only.
 - Risk reason (medium): path results depend on the seeded edge set — a donor→donation→recipient chain plus party affiliation; paths longer than 2 hops are limited on this seed, so verification uses the seeded graph honestly rather than inventing longer chains.
+- Story 2.2 exports are client-side from live view state (graphExport.ts); pathfinding highlights should feed the same visible-edge state if exports are to capture them.
