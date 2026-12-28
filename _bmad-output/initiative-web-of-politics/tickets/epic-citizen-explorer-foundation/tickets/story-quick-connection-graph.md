@@ -71,3 +71,4 @@ Verify: with the seed from story 1 loaded, open a seeded politician with connect
 - Seam: source Story 1.3's "clicking a node navigates to that entity's detail page" is delivered by Epic 4 (FR-11); this story renders nodes and the centre-on-click behaviour only.
 - Risk reason (medium): the visualisation layer; wrong colours, filters, or mobile view degrade usability but do not break the data path story 1 proves.
 - Decision: 2026-12-28 — No mockups or DESIGN.md for this epic (stakes recorded in the epic Notes); the builder follows the source Given/When/Then for layout, colours, and states.
+- Connection graph API: GET /api/politicians/{id}/connections returns all immediate connections (donors, family via FAMILY_TIE, party); filter persists in sessionStorage under connection-graph-filter:<id>; node clicks centre the view only (entity navigation is Epic 4).

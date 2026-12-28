@@ -17,10 +17,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.moneyinpolitics.webofpolitics.dto.ConnectionGraphData;
 import com.moneyinpolitics.webofpolitics.dto.DonationOverview;
 import com.moneyinpolitics.webofpolitics.dto.DonationRecord;
 import com.moneyinpolitics.webofpolitics.dto.DonationsPage;
 import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
+import com.moneyinpolitics.webofpolitics.dto.TopDonor;
 import com.moneyinpolitics.webofpolitics.model.PoliticianDetail;
 import com.moneyinpolitics.webofpolitics.repository.DonationRepository;
 import com.moneyinpolitics.webofpolitics.repository.PoliticianRepository;
@@ -130,6 +132,41 @@ class PoliticianServiceImplTest {
     void donationsPageForUnknownPoliticianIs404() {
         when(politicianRepository.findById("nope")).thenReturn(null);
         assertThatThrownBy(() -> service.getDonationsPage("nope", 1, 15))
+                .isInstanceOf(ResponseStatusException.class);
+    }
+
+    @Test
+    void quickConnectionGraphReturnsAllDonorConnectionsWithPriority() {
+        when(politicianRepository.findById("mp-1")).thenReturn(summary("mp-1"));
+        TopDonor first = new TopDonor();
+        first.setDonorId("donor-1");
+        first.setDonorName("First Donor");
+        first.setEntityType("COMPANY");
+        TopDonor second = new TopDonor();
+        second.setDonorId("donor-2");
+        second.setDonorName("Second Donor");
+        second.setEntityType("INDIVIDUAL");
+        // Driver is null in this unit test, so no party/family rows are
+        // queried — the donor path is what is asserted here.
+        when(donationRepository.getTopDonorsForPolitician("mp-1", 10))
+                .thenReturn(List.of(first, second));
+
+        ConnectionGraphData graph = service.getQuickConnectionGraph("mp-1");
+
+        assertThat(graph.getCenterNodeId()).isEqualTo("mp-1");
+        assertThat(graph.getCenterEntityName()).isEqualTo("Test Person");
+        // No 5-cap: every donor connection is returned, in priority order.
+        assertThat(graph.getImmediateConnections()).hasSize(2);
+        assertThat(graph.getImmediateConnections().get(0).getName()).isEqualTo("First Donor");
+        assertThat(graph.getImmediateConnections().get(0).getRelationshipType()).isEqualTo("donor");
+        assertThat(graph.getImmediateConnections().get(0).getPriority()).isEqualTo(1);
+        assertThat(graph.getImmediateConnections().get(1).getPriority()).isEqualTo(2);
+    }
+
+    @Test
+    void quickConnectionGraphForUnknownPoliticianIs404() {
+        when(politicianRepository.findById("nope")).thenReturn(null);
+        assertThatThrownBy(() -> service.getQuickConnectionGraph("nope"))
                 .isInstanceOf(ResponseStatusException.class);
     }
 

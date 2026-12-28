@@ -45,7 +45,10 @@ public interface PoliticianService {
     List<EntitySummary> getConnections(String id);
 
     /**
-     * Get quick connection graph data (top 5 connections)
+     * Get quick connection graph data: all immediate connections
+     * (top donors, family ties, party affiliation), ordered by priority
+     * (donors first, then family ties, then the party). The mobile
+     * view slices the first five; desktop renders the full set.
      * @param id Politician ID
      * @return Graph node data for visualization widget
      */

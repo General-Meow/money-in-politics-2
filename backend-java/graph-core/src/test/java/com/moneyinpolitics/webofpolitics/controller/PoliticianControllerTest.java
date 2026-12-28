@@ -17,8 +17,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.moneyinpolitics.webofpolitics.dto.ConnectionGraphData;
 import com.moneyinpolitics.webofpolitics.dto.DonationRecord;
 import com.moneyinpolitics.webofpolitics.dto.DonationsPage;
+import com.moneyinpolitics.webofpolitics.dto.NodeData;
 import com.moneyinpolitics.webofpolitics.dto.PoliticianSummary;
 import com.moneyinpolitics.webofpolitics.model.PoliticianDetail;
 import com.moneyinpolitics.webofpolitics.service.PoliticianService;
@@ -95,6 +97,29 @@ class PoliticianControllerTest {
                 .andExpect(jsonPath("$.page").value(1))
                 .andExpect(jsonPath("$.size").value(15))
                 .andExpect(jsonPath("$.totalPages").value(5));
+    }
+
+    @Test
+    void connectionsEndpointReturnsCenterAndImmediateConnections() throws Exception {
+        NodeData donor = new NodeData();
+        donor.setEntityId("donor-1");
+        donor.setName("First Donor");
+        donor.setEntityType("COMPANY");
+        donor.setRelationshipType("donor");
+        donor.setPriority(1);
+        ConnectionGraphData graph = new ConnectionGraphData();
+        graph.setCenterNodeId("mp-4504");
+        graph.setCenterEntityName("Wes Streeting");
+        graph.addImmediateConnection(donor);
+        when(politicianService.getQuickConnectionGraph("mp-4504")).thenReturn(graph);
+
+        mockMvc.perform(get("/api/politicians/mp-4504/connections"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.centerNodeId").value("mp-4504"))
+                .andExpect(jsonPath("$.centerEntityName").value("Wes Streeting"))
+                .andExpect(jsonPath("$.immediateConnections[0].name").value("First Donor"))
+                .andExpect(jsonPath("$.immediateConnections[0].relationshipType").value("donor"))
+                .andExpect(jsonPath("$.immediateConnections[0].priority").value(1));
     }
 
     @Test

@@ -52,4 +52,16 @@ public class PoliticianController {
                                                     @RequestParam(defaultValue = "15") int size) {
         return ResponseEntity.ok(politicianService.getDonationsPage(id, page, size));
     }
+
+    /**
+     * Get the quick connection graph for a politician (FR-3): the central
+     * node plus all immediate connections (top donors, family ties, party
+     * affiliation). Unknown politicians return 404.
+     *
+     * @param id Politician unique identifier
+     */
+    @GetMapping("/{id}/connections")
+    public ResponseEntity<?> getQuickConnectionGraph(@PathVariable String id) {
+        return ResponseEntity.ok(politicianService.getQuickConnectionGraph(id));
+    }
 }

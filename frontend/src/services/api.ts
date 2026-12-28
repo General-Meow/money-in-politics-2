@@ -77,6 +77,29 @@ export async function getPoliticianDetails(id: string): Promise<PoliticianDetail
 }
 
 /** FR-2: one page (10-20 items) of a politician's full donation list. */
+export interface ConnectionNode {
+  entityId: string;
+  name: string;
+  entityType: string;
+  relationshipType: string;
+  priority: number | null;
+}
+
+export interface ConnectionGraphData {
+  centerNodeId: string;
+  centerEntityName: string;
+  immediateConnections: ConnectionNode[];
+}
+
+/** FR-3: quick connection graph — centre node plus all immediate connections. */
+export async function getPoliticianConnections(id: string): Promise<ConnectionGraphData> {
+  const response = await fetch(`${API_BASE}/politicians/${encodeURIComponent(id)}/connections`);
+  if (!response.ok) {
+    throw new Error(`Connection graph lookup failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
 export async function getPoliticianDonations(id: string, page: number, size: number): Promise<DonationsPage> {
   const response = await fetch(
     `${API_BASE}/politicians/${encodeURIComponent(id)}/donations?page=${page}&size=${size}`

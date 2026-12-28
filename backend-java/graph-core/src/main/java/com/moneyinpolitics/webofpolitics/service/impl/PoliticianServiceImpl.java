@@ -97,20 +97,45 @@ public class PoliticianServiceImpl implements PoliticianService {
             summary.setRelationshipType("donor");
             connections.add(summary);
         }
-        try (Session session = driver.session()) {
-            session.run("""
-                    MATCH (p:Politician {id: $id})-[:AFFILIATED_WITH]->(party:PoliticalParty)
-                    RETURN party.id AS id, party.name AS name
-                    """, java.util.Map.of("id", id))
-                    .list()
-                    .forEach(record -> {
-                        EntitySummary summary = new EntitySummary();
-                        summary.setId(record.get("id").asString());
-                        summary.setName(record.get("name").asString());
-                        summary.setEntityType("POLITICAL_PARTY");
-                        summary.setRelationshipType("party_affiliation");
-                        connections.add(summary);
-                    });
+        if (driver != null) {
+            // Family ties (FR-3 blue category). The 1.1 seed creates no
+            // FAMILY_TIE edges, so this returns nothing until such edges exist;
+            // it is queried generically rather than assumed absent.
+            try (Session session = driver.session()) {
+                session.run("""
+                        MATCH (p:Politician {id: $id})-[:FAMILY_TIE]->(other)
+                        RETURN other.id AS id, other.name AS name,
+                               CASE WHEN 'Individual' IN labels(other) THEN 'INDIVIDUAL'
+                                    ELSE coalesce(other.entityType, 'INDIVIDUAL') END AS entityType
+                        """, java.util.Map.of("id", id))
+                        .list()
+                        .forEach(record -> {
+                            if (record.get("id").isNull() || record.get("name").isNull()) {
+                                return;
+                            }
+                            EntitySummary summary = new EntitySummary();
+                            summary.setId(record.get("id").asString());
+                            summary.setName(record.get("name").asString());
+                            summary.setEntityType(record.get("entityType").asString());
+                            summary.setRelationshipType("family");
+                            connections.add(summary);
+                        });
+            }
+            try (Session session = driver.session()) {
+                session.run("""
+                        MATCH (p:Politician {id: $id})-[:AFFILIATED_WITH]->(party:PoliticalParty)
+                        RETURN party.id AS id, party.name AS name
+                        """, java.util.Map.of("id", id))
+                        .list()
+                        .forEach(record -> {
+                            EntitySummary summary = new EntitySummary();
+                            summary.setId(record.get("id").asString());
+                            summary.setName(record.get("name").asString());
+                            summary.setEntityType("POLITICAL_PARTY");
+                            summary.setRelationshipType("party_affiliation");
+                            connections.add(summary);
+                        });
+            }
         }
         return connections;
     }
@@ -121,14 +146,20 @@ public class PoliticianServiceImpl implements PoliticianService {
         ConnectionGraphData data = new ConnectionGraphData();
         data.setCenterNodeId(id);
         data.setCenterEntityName(politicianRepository.findById(id).getName());
-        getConnections(id).stream().limit(5).forEach(connection -> {
+        // All immediate connections (top donors, family ties, party) — the
+        // mobile view slices the first five; the desktop graph needs the
+        // full set so pan/zoom can apply when there are >10 connections.
+        List<EntitySummary> connections = getConnections(id);
+        for (int i = 0; i < connections.size(); i++) {
+            EntitySummary connection = connections.get(i);
             NodeData node = new NodeData();
             node.setEntityId(connection.getId());
             node.setName(connection.getName());
             node.setEntityType(connection.getEntityType());
             node.setRelationshipType(connection.getRelationshipType());
+            node.setPriority(i + 1);
             data.addImmediateConnection(node);
-        });
+        }
         return data;
     }
 

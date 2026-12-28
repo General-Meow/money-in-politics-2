@@ -8,6 +8,7 @@ import {
   DonationsPage,
 } from '../services/api';
 import './politician.css';
+import { ConnectionGraph } from '../components/ConnectionGraph';
 
 const PAGE_SIZE = 15; // within the 10-20 items-per-page bound (AC4)
 
@@ -197,6 +198,12 @@ export function PoliticianDetailPage() {
           . Donations to a party are shown on the overview of every MP
           affiliated with that party.
         </p>
+      </section>
+
+      {/* FR-3: quick connection graph — centre node, labelled connections,
+          colour legend, entity-type filter, pan/zoom, mobile top-five. */}
+      <section aria-label="Connection graph">
+        <ConnectionGraph politicianId={id!} />
       </section>
 
       <section className="top-donors" aria-label="Top donors">
