@@ -10,6 +10,7 @@ sources: ["_bmad-output/initiative-web-of-politics/initiative-web-of-politics.md
 companions: []
 after: ["epic-citizen-explorer-foundation"]
 refined: true
+status: done
 risk: medium
 ---
 
