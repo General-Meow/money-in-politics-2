@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  EntitySearchResult,
   ExploreGraphData,
   ExploreNode,
+  findPathBetween,
   getExploreGraph,
+  PathSearchResult,
   PoliticianSummary,
+  searchEntities,
   searchPoliticians,
 } from '../services/api';
 import {
@@ -75,6 +79,37 @@ export function ExploreGraph() {
   const [exporting, setExporting] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Story 2.3: pathfinding panel state (FR-18).
+  const [pathPanelOpen, setPathPanelOpen] = useState(false);
+  const [sourceQuery, setSourceQuery] = useState('');
+  const [targetQuery, setTargetQuery] = useState('');
+  const [sourceResults, setSourceResults] = useState<EntitySearchResult[]>([]);
+  const [targetResults, setTargetResults] = useState<EntitySearchResult[]>([]);
+  const [sourceEntity, setSourceEntity] = useState<EntitySearchResult | null>(null);
+  const [targetEntity, setTargetEntity] = useState<EntitySearchResult | null>(null);
+  const [hopLimit, setHopLimit] = useState(3);
+  const [pathResult, setPathResult] = useState<PathSearchResult | null>(null);
+  const [pathSearching, setPathSearching] = useState(false);
+  const [pathError, setPathError] = useState<string | null>(null);
+  const [selectedPathIndex, setSelectedPathIndex] = useState<number | null>(null);
+
+  // Story 2.3: advanced entity-type filter state (FR-20). Empty array means
+  // "all types"; fromType highlights relationships originating from a type.
+  const [typeFilter, setTypeFilter] = useState<string[]>([]);
+  const [fromType, setFromType] = useState('');
+
+  // Keyboard shortcut: Cmd/Ctrl+P opens the Find Path panel.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        setPathPanelOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // FR-5: the timeline starts at the present so the full graph is visible.
   useEffect(() => {
@@ -243,13 +278,117 @@ export function ExploreGraph() {
     return map;
   }, [data]);
 
-  const visibleEdges = data ? data.edges.filter((e) => visibleEdgeKeys.has(`${e.source}->${e.target}`)) : [];
+  // Story 2.3 (FR-20): entity-type counts and the active filter. An empty
+  // typeFilter means "all types".
+  const typeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    data?.nodes.forEach((n) => counts.set(n.entityType, (counts.get(n.entityType) ?? 0) + 1));
+    return counts;
+  }, [data]);
+  const availableTypes = useMemo(() => [...typeCounts.keys()].sort(), [typeCounts]);
+  const activeTypes = typeFilter.length === 0 ? availableTypes : typeFilter;
+  const typeActive = (type: string) => activeTypes.includes(type);
+
+  // Visible edges: timeline-visible AND both endpoint types pass the filter,
+  // so exports capture the filtered view too.
+  const visibleEdges = data
+    ? data.edges.filter(
+        (e) =>
+          visibleEdgeKeys.has(`${e.source}->${e.target}`) &&
+          typeActive(nodeById.get(e.source)?.entityType ?? '') &&
+          typeActive(nodeById.get(e.target)?.entityType ?? ''),
+      )
+    : [];
   const connectedIds = new Set<string>();
   visibleEdges.forEach((e) => {
     connectedIds.add(e.source);
     connectedIds.add(e.target);
   });
   const hasVisibleConnections = visibleEdges.length > 0;
+
+  // Story 2.3 (FR-18): the selected path drives highlighting and centring.
+  const selectedPath = pathResult && selectedPathIndex != null
+    ? pathResult.paths[selectedPathIndex]
+    : null;
+  const pathNodeIds = useMemo(
+    () => new Set(selectedPath?.nodes.map((n) => n.id) ?? []),
+    [selectedPath],
+  );
+  const pathEdgeKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (!selectedPath) return keys;
+    for (let i = 0; i < selectedPath.edges.length; i++) {
+      const a = selectedPath.nodes[i].id;
+      const b = selectedPath.nodes[i + 1].id;
+      keys.add(`${a}|${b}`);
+      keys.add(`${b}|${a}`);
+    }
+    return keys;
+  }, [selectedPath]);
+  const minPathHops = pathResult
+    ? Math.min(...pathResult.paths.map((p) => p.hops), Infinity)
+    : 0;
+
+  const searchEntityInput = async (which: 'source' | 'target', value: string) => {
+    if (which === 'source') {
+      setSourceQuery(value);
+      setSourceEntity(null);
+    } else {
+      setTargetQuery(value);
+      setTargetEntity(null);
+    }
+    if (!value.trim()) {
+      if (which === 'source') setSourceResults([]);
+      else setTargetResults([]);
+      return;
+    }
+    try {
+      const found = await searchEntities(value);
+      if (which === 'source') setSourceResults(found);
+      else setTargetResults(found);
+    } catch {
+      if (which === 'source') setSourceResults([]);
+      else setTargetResults([]);
+    }
+  };
+
+  const runPathSearch = async () => {
+    if (!sourceEntity || !targetEntity) return;
+    setPathSearching(true);
+    setPathError(null);
+    setSelectedPathIndex(null);
+    try {
+      setPathResult(await findPathBetween(sourceEntity.id, targetEntity.id, hopLimit));
+    } catch {
+      setPathError('Path search failed. Please try again.');
+      setPathResult(null);
+    } finally {
+      setPathSearching(false);
+    }
+  };
+
+  // UX-DR1: selecting a path centres the view on it.
+  const selectPath = (index: number) => {
+    setSelectedPathIndex(index);
+    const path = pathResult?.paths[index];
+    if (!path) return;
+    const pts = path.nodes
+      .map((n) => positions.get(n.id))
+      .filter((p): p is { x: number; y: number } => p != null);
+    if (pts.length === 0) return;
+    const cx = pts.reduce((sum, p) => sum + p.x, 0) / pts.length;
+    const cy = pts.reduce((sum, p) => sum + p.y, 0) / pts.length;
+    setView((prev) => ({ tx: CX - prev.k * cx, ty: CY - prev.k * cy, k: prev.k }));
+  };
+
+  const toggleType = (type: string) => {
+    setTypeFilter((prev) => {
+      const base = prev.length === 0 ? availableTypes : prev;
+      const next = base.includes(type) ? base.filter((t) => t !== type) : [...base, type];
+      // Selecting everything again collapses back to "all types".
+      return next.length === availableTypes.length ? [] : next;
+    });
+  };
 
   // Story 2.2: exports capture the current view state (visible edges, zoom/pan,
   // timeline year) — filters applied are recorded in the export metadata.
@@ -346,6 +485,190 @@ export function ExploreGraph() {
 
       {data && (
         <>
+          <div className="explore-tools">
+            <button
+              type="button"
+              className="explore-find-path-btn"
+              onClick={() => setPathPanelOpen((prev) => !prev)}
+              aria-expanded={pathPanelOpen}
+            >
+              Find Path <span className="explore-kbd-hint">(Ctrl/Cmd+P)</span>
+            </button>
+
+            <fieldset className="explore-filter" aria-label="Filter by entity type">
+              <legend>Filter by entity type</legend>
+              <div className="explore-filter-tabs" role="group">
+                {availableTypes.map((type) => (
+                  <label key={type} className="explore-filter-tab">
+                    <input
+                      type="checkbox"
+                      checked={typeActive(type)}
+                      onChange={() => toggleType(type)}
+                    />
+                    <span className="explore-filter-tab-name">{nodeLabel(type)}</span>
+                    <span className="explore-filter-badge">{typeCounts.get(type) ?? 0}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="explore-filter-actions">
+                <button type="button" onClick={() => setTypeFilter([])}>
+                  Reset to All Types
+                </button>
+                <label className="explore-from-label">
+                  Show Connections FROM
+                  <select value={fromType} onChange={(e) => setFromType(e.target.value)}>
+                    <option value="">— off —</option>
+                    {availableTypes.map((type) => (
+                      <option key={type} value={type}>
+                        {nodeLabel(type)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          {pathPanelOpen && (
+            <div className="explore-path-panel" aria-label="Find a path between entities">
+              <h2>Find Path</h2>
+              <div className="explore-path-inputs">
+                <div className="explore-entity-input">
+                  <label htmlFor="path-source">Source entity</label>
+                  <input
+                    id="path-source"
+                    type="text"
+                    value={sourceEntity?.label ?? sourceQuery}
+                    placeholder="Name or ID"
+                    onChange={(e) => searchEntityInput('source', e.target.value)}
+                  />
+                  {sourceResults.length > 0 && !sourceEntity && (
+                    <ul className="explore-results" role="listbox" aria-label="Source results">
+                      {sourceResults.map((entity) => (
+                        <li key={entity.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSourceEntity(entity);
+                              setSourceQuery(entity.label);
+                              setSourceResults([]);
+                            }}
+                          >
+                            {entity.label} — {nodeLabel(entity.entityType)}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="explore-entity-input">
+                  <label htmlFor="path-target">Target entity</label>
+                  <input
+                    id="path-target"
+                    type="text"
+                    value={targetEntity?.label ?? targetQuery}
+                    placeholder="Name or ID"
+                    onChange={(e) => searchEntityInput('target', e.target.value)}
+                  />
+                  {targetResults.length > 0 && !targetEntity && (
+                    <ul className="explore-results" role="listbox" aria-label="Target results">
+                      {targetResults.map((entity) => (
+                        <li key={entity.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTargetEntity(entity);
+                              setTargetQuery(entity.label);
+                              setTargetResults([]);
+                            }}
+                          >
+                            {entity.label} — {nodeLabel(entity.entityType)}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="explore-hop-input">
+                  <label htmlFor="hop-limit">Hop limit</label>
+                  <select
+                    id="hop-limit"
+                    value={hopLimit}
+                    onChange={(e) => setHopLimit(Number(e.target.value))}
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  disabled={!sourceEntity || !targetEntity || pathSearching}
+                  onClick={runPathSearch}
+                >
+                  {pathSearching ? 'Searching…' : 'Search paths'}
+                </button>
+              </div>
+
+              {pathError && <p className="status-message error" role="alert">{pathError}</p>}
+
+              {pathResult && pathResult.paths.length === 0 && (
+                <div className="explore-path-empty" role="status">
+                  <p>
+                    No paths found between {pathResult.sourceName} and {pathResult.targetName}{' '}
+                    within {pathResult.hopLimit} hops
+                  </p>
+                  <ul>
+                    {pathResult.suggestions.map((suggestion) => (
+                      <li key={suggestion}>{suggestion}</li>
+                    ))}
+                  </ul>
+                  <p className="explore-path-stats">
+                    Searched {pathResult.totalEntitiesSearched} entities.
+                  </p>
+                </div>
+              )}
+
+              {pathResult && pathResult.paths.length > 0 && (
+                <ol className="explore-path-results" aria-label="Paths found">
+                  {pathResult.paths.map((path, index) => (
+                    <li
+                      key={`${path.nodes.map((n) => n.id).join('-')}-${index}`}
+                      style={{ marginLeft: `${(path.hops - minPathHops) * 14}px` }}
+                    >
+                      <button
+                        type="button"
+                        className={index === selectedPathIndex ? 'explore-path-item selected' : 'explore-path-item'}
+                        onClick={() => selectPath(index)}
+                        aria-pressed={index === selectedPathIndex}
+                      >
+                        {path.nodes.map((node, i) => (
+                          <span key={node.id}>
+                            {i > 0 && (
+                              <span className="explore-path-rel">
+                                {' '}
+                                —{path.edges[i - 1].relationshipType}
+                                {path.edges[i - 1].startDate ? ` (${path.edges[i - 1].startDate})` : ''}→{' '}
+                              </span>
+                            )}
+                            {node.name}
+                          </span>
+                        ))}
+                        {path.hops > 6 && (
+                          <span className="explore-path-indirect">
+                            {' '}— indirect connection spanning multiple relationships
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+
           <div className="explore-canvas-wrap">
             <svg
               ref={svgRef}
@@ -365,6 +688,11 @@ export function ExploreGraph() {
                   const from = positions.get(edge.source);
                   const to = positions.get(edge.target);
                   if (!from || !to) return null;
+                  const onPath = pathEdgeKeys.has(`${edge.source}|${edge.target}`);
+                  const fromDimmed = selectedPath != null ? !onPath : false;
+                  const fromTypeDimmed =
+                    selectedPath == null && fromType !== '' &&
+                    nodeById.get(edge.source)?.entityType !== fromType;
                   return (
                     <line
                       key={`${edge.source}->${edge.target}`}
@@ -372,8 +700,9 @@ export function ExploreGraph() {
                       y1={from.y}
                       x2={to.x}
                       y2={to.y}
-                      stroke={edge.relationshipType === 'party_affiliation' ? '#7c3aed' : '#15803d'}
-                      strokeWidth={2}
+                      stroke={onPath ? '#f59e0b' : edge.relationshipType === 'party_affiliation' ? '#7c3aed' : '#15803d'}
+                      strokeWidth={onPath ? 4 : fromType !== '' && !fromTypeDimmed ? 3 : 2}
+                      opacity={fromDimmed || fromTypeDimmed ? 0.2 : 1}
                     />
                   );
                 })}
@@ -381,12 +710,19 @@ export function ExploreGraph() {
                   const pos = positions.get(node.id);
                   if (!pos) return null;
                   const isCentre = node.id === data.centerNodeId;
-                  const dimmed = !isCentre && !connectedIds.has(node.id);
+                  // FR-20: unchecked types hide their nodes; the centre stays
+                  // visible (dimmed) so the view keeps its anchor.
+                  if (!typeActive(node.entityType) && !isCentre) return null;
+                  const typeDimmed = !typeActive(node.entityType);
+                  const onPath = pathNodeIds.has(node.id);
+                  const dimmed = selectedPath != null
+                    ? !onPath
+                    : (!isCentre && !connectedIds.has(node.id)) || typeDimmed;
                   return (
                     <g
                       key={node.id}
                       className="explore-node"
-                      opacity={dimmed ? 0.35 : 1}
+                      opacity={dimmed ? 0.3 : 1}
                       onClick={() => centerOnNode(pos)}
                     >
                       <circle
@@ -394,6 +730,8 @@ export function ExploreGraph() {
                         cy={pos.y}
                         r={isCentre ? 34 : 24}
                         fill={colorOf(node)}
+                        stroke={onPath ? '#f59e0b' : 'none'}
+                        strokeWidth={onPath ? 4 : 0}
                       />
                       <text
                         x={pos.x}

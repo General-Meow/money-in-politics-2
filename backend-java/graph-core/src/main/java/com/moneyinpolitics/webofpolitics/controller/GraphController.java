@@ -52,12 +52,18 @@ public class GraphController {
         return ResponseEntity.ok("{\"status\": \"relationship list exported\"}");
     }
 
+    @GetMapping("/entities/search")
+    public ResponseEntity<?> searchEntities(@RequestParam(required = false) String q) {
+        // Story 2.3 - search-as-you-type entity inputs for the path tool
+        return ResponseEntity.ok(graphService.searchEntities(q));
+    }
+
     @GetMapping("/pathfind")
-    public ResponseEntity<?> findPathBetweenEntities(@RequestParam String source, 
+    public ResponseEntity<?> findPathBetweenEntities(@RequestParam String source,
                                                       @RequestParam String target,
                                                       @RequestParam(defaultValue = "3") int hopLimit) {
         // Story 2.6 - Entity-to-Entity Pathfinding Tool
-        return ResponseEntity.ok("{\"status\": \"path search initiated\"}");
+        return ResponseEntity.ok(graphService.findPaths(source, target, hopLimit));
     }
 
     @GetMapping("/filters")

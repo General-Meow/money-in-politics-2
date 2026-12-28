@@ -133,6 +133,215 @@
   margin: 0;
 }
 
+/* Story 2.3: tools row — Find Path button + advanced filter panel */
+
+.explore-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.explore-find-path-btn {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+
+.explore-find-path-btn:hover,
+.explore-find-path-btn:focus {
+  background: #f3f4f6;
+}
+
+.explore-kbd-hint {
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.explore-filter {
+  flex: 1;
+  min-width: 260px;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.explore-filter legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.explore-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.explore-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  min-height: 36px;
+}
+
+.explore-filter-badge {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: #e5e7eb;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.explore-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.explore-filter-actions button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.explore-from-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.explore-from-label select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  min-height: 40px;
+}
+
+/* Story 2.3: pathfinding panel */
+
+.explore-path-panel {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.explore-path-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.explore-path-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.explore-entity-input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 200px;
+  flex: 1;
+}
+
+.explore-entity-input input,
+.explore-hop-input select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+
+.explore-hop-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.explore-path-inputs button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.explore-path-inputs button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.explore-path-results {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explore-path-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  margin: 0.25rem 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  /* UX-DR4: long entity names wrap on narrow screens */
+  overflow-wrap: anywhere;
+}
+
+.explore-path-item.selected {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.explore-path-rel {
+  color: #6b7280;
+}
+
+.explore-path-indirect {
+  color: #b45309;
+  font-style: italic;
+}
+
+.explore-path-empty ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.explore-path-stats {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
 /* Story 2.2: export controls */
 
 .explore-export {
@@ -207,5 +416,27 @@
 
   .explore-node-label {
     font-size: 16px;
+  }
+
+  /* UX-DR4: the entity-type filter becomes a horizontal scrollable tab bar
+     with count badges on mobile. */
+  .explore-filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.35rem;
+  }
+
+  .explore-filter-tab {
+    flex: 0 0 auto;
+  }
+
+  .explore-path-inputs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .explore-entity-input {
+    min-width: 0;
   }
 }

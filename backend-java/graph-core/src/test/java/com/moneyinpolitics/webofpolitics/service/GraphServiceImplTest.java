@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.moneyinpolitics.webofpolitics.dto.RelationshipPath;
 import com.moneyinpolitics.webofpolitics.model.GraphData;
 import com.moneyinpolitics.webofpolitics.service.impl.GraphServiceImpl;
 
@@ -47,10 +48,15 @@ class GraphServiceImplTest {
                     MERGE (party:PoliticalParty {id: 'party-lab'}) SET party.name = 'Labour Party'
                     MERGE (p)-[:AFFILIATED_WITH]->(party)
                     MERGE (d:Donor {id: 'donor-1'}) SET d.name = 'Acme Corp', d.entityType = 'COMPANY'
+                    MERGE (d2:Donor {id: 'donor-2'}) SET d2.name = 'Big Donor Ltd', d2.entityType = 'COMPANY'
                     MERGE (don:Donation {ecRef: 'C1'})
                     SET don.amount = 1000, don.dateReceived = date('2024-05-01')
                     MERGE (d)-[:FROM_DONOR]->(don)
                     MERGE (don)-[:TO_RECIPIENT]->(p)
+                    MERGE (don2:Donation {ecRef: 'C2'})
+                    SET don2.amount = 2000, don2.dateReceived = date('2025-06-15')
+                    MERGE (d2)-[:FROM_DONOR]->(don2)
+                    MERGE (don2)-[:TO_RECIPIENT]->(p)
                     """);
         }
         service = new GraphServiceImpl(driver);
@@ -63,20 +69,25 @@ class GraphServiceImplTest {
         assertThat(data.getCenterNodeId()).isEqualTo("mp-1");
         assertThat(data.getCenterEntityName()).isEqualTo("Alex Member");
 
-        // Centre + donor + party.
+        // Centre + both donors + party.
         assertThat(data.getNodes()).extracting(GraphData.NodeData::getId)
-                .containsExactlyInAnyOrder("mp-1", "donor-1", "party-lab");
+                .containsExactlyInAnyOrder("mp-1", "donor-1", "donor-2", "party-lab");
         assertThat(data.getNodes()).filteredOn(n -> n.getId().equals("mp-1"))
                 .allSatisfy(n -> assertThat(n.getEntityType()).isEqualTo("POLITICIAN"));
         assertThat(data.getNodes()).filteredOn(n -> n.getId().equals("donor-1"))
                 .allSatisfy(n -> assertThat(n.getEntityType()).isEqualTo("COMPANY"));
 
-        // Donation edge carries its date; party edge is undated.
+        // Each donation edge carries its donor's earliest donation date; the
+        // party edge is undated.
         GraphData.EdgeData donation = data.getEdges().stream()
-                .filter(e -> "donation".equals(e.getRelationshipType())).findFirst().orElseThrow();
-        assertThat(donation.getSource()).isEqualTo("donor-1");
+                .filter(e -> "donation".equals(e.getRelationshipType())
+                        && "donor-1".equals(e.getSource())).findFirst().orElseThrow();
         assertThat(donation.getTarget()).isEqualTo("mp-1");
         assertThat(donation.getStartDate()).isEqualTo(LocalDate.of(2024, 5, 1));
+        GraphData.EdgeData donation2 = data.getEdges().stream()
+                .filter(e -> "donation".equals(e.getRelationshipType())
+                        && "donor-2".equals(e.getSource())).findFirst().orElseThrow();
+        assertThat(donation2.getStartDate()).isEqualTo(LocalDate.of(2025, 6, 15));
 
         GraphData.EdgeData party = data.getEdges().stream()
                 .filter(e -> "party_affiliation".equals(e.getRelationshipType())).findFirst().orElseThrow();
@@ -97,5 +108,77 @@ class GraphServiceImplTest {
         assertThatThrownBy(() -> service.exploreGraph("   "))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+    }
+
+    @Test
+    void findPathsCollapsesDonationsIntoOneHopAndSortsShortestFirst() {
+        RelationshipPath result = service.findPaths("donor-1", "donor-2", 2);
+
+        assertThat(result.getSourceName()).isEqualTo("Acme Corp");
+        assertThat(result.getTargetName()).isEqualTo("Big Donor Ltd");
+        assertThat(result.getPaths()).isNotEmpty();
+        // Shortest first: the two-donor route via the politician is 2 effective hops.
+        RelationshipPath.Path shortest = result.getPaths().get(0);
+        assertThat(shortest.getHops()).isEqualTo(2);
+        assertThat(shortest.getNodes()).extracting(RelationshipPath.PathNode::getId)
+                .containsExactly("donor-1", "mp-1", "donor-2");
+        // Donation nodes collapse into dated donation edges, not path nodes.
+        assertThat(shortest.getEdges()).allSatisfy(e -> {
+            assertThat(e.getRelationshipType()).isEqualTo("donation");
+            assertThat(e.getStartDate()).isNotNull();
+        });
+        assertThat(result.getTotalEntitiesSearched()).isGreaterThan(0);
+    }
+
+    @Test
+    void findPathsFindsPoliticianToPartyInOneHop() {
+        RelationshipPath result = service.findPaths("mp-1", "party-lab", 1);
+
+        assertThat(result.getPaths()).isNotEmpty();
+        RelationshipPath.Path path = result.getPaths().get(0);
+        assertThat(path.getHops()).isEqualTo(1);
+        assertThat(path.getEdges().get(0).getRelationshipType()).isEqualTo("AFFILIATED_WITH");
+    }
+
+    @Test
+    void findPathsWithNoPathWithinLimitReturnsSuggestionsAndStats() {
+        // Two donors are only connected via the politician: 2 hops, not 1.
+        RelationshipPath result = service.findPaths("donor-1", "donor-2", 1);
+
+        assertThat(result.getPaths()).isEmpty();
+        assertThat(result.getSuggestions()).isNotEmpty();
+        assertThat(result.getTotalEntitiesSearched()).isGreaterThan(0);
+    }
+
+    @Test
+    void findPathsValidatesInput() {
+        assertThatThrownBy(() -> service.findPaths("mp-1", "mp-1", 3))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+        assertThatThrownBy(() -> service.findPaths(" ", "mp-1", 3))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+        assertThatThrownBy(() -> service.findPaths("mp-1", "party-lab", 0))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+        assertThatThrownBy(() -> service.findPaths("mp-1", "party-lab", 11))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode().value()).isEqualTo(400));
+        assertThatThrownBy(() -> service.findPaths("mp-nope", "mp-1", 3))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        e -> assertThat(e.getStatusCode().value()).isEqualTo(404));
+    }
+
+    @Test
+    void searchEntitiesMatchesByNameFragment() {
+        assertThat(service.searchEntities("acme")).singleElement()
+                .satisfies(n -> {
+                    assertThat(n.getId()).isEqualTo("donor-1");
+                    assertThat(n.getEntityType()).isEqualTo("COMPANY");
+                });
+        assertThat(service.searchEntities("labour")).singleElement()
+                .satisfies(n -> assertThat(n.getId()).isEqualTo("party-lab"));
+        assertThat(service.searchEntities("")).isEmpty();
+        assertThat(service.searchEntities("zzz-no-match")).isEmpty();
     }
 }

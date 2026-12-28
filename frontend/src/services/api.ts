@@ -156,8 +156,61 @@ export async function exportRelationships(format: string, entityIds: string[]): 
   window.URL.revokeObjectURL(url);
 }
 
-export async function findPathBetween(source: string, target: string, hopLimit?: number): Promise<any> {
-  const response = await fetch(`${API_BASE}/graph/pathfind?source=${encodeURIComponent(source)}&target=${encodeURIComponent(target)}` + (hopLimit ? `&hopLimit=${hopLimit}` : ''));
+/** Story 2.3: entity search for the pathfinding inputs (GraphData.NodeData). */
+export interface EntitySearchResult {
+  id: string;
+  label: string;
+  entityType: string;
+}
+
+export async function searchEntities(query: string): Promise<EntitySearchResult[]> {
+  const response = await fetch(`${API_BASE}/graph/entities/search?q=${encodeURIComponent(query)}`);
+  if (!response.ok) {
+    throw new Error(`Entity search failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
+/** Story 2.3: pathfinding result shapes (FR-18). */
+export interface PathNode {
+  id: string;
+  name: string;
+  entityType: string;
+}
+
+export interface PathEdge {
+  relationshipType: string;
+  startDate: string | null;
+}
+
+export interface PathResultItem {
+  nodes: PathNode[];
+  edges: PathEdge[];
+  hops: number;
+}
+
+export interface PathSearchResult {
+  sourceId: string;
+  sourceName: string;
+  targetId: string;
+  targetName: string;
+  hopLimit: number;
+  totalEntitiesSearched: number;
+  suggestions: string[];
+  paths: PathResultItem[];
+}
+
+export async function findPathBetween(
+  source: string,
+  target: string,
+  hopLimit: number,
+): Promise<PathSearchResult> {
+  const response = await fetch(
+    `${API_BASE}/graph/pathfind?source=${encodeURIComponent(source)}&target=${encodeURIComponent(target)}&hopLimit=${hopLimit}`,
+  );
+  if (!response.ok) {
+    throw new Error(`Path search failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 
