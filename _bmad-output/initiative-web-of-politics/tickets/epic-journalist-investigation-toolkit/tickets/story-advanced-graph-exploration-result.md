@@ -1,7 +1,9 @@
 ---
 title: "Journalists explore the network graph with pan, zoom and a timeline"
-ticket: 1
+ticket: "1"
 status: built
+interactive: true
+review: "medium"
 baseline_revision: "59a8670bc65b1b40e13b14a07a0cc9d13f98082d"
 ---
 
@@ -29,8 +31,9 @@ Built on `master` from baseline `59a8670`. Verified against the real running app
   - `components/ExploreGraph.tsx` (new) + `explore-graph.css`: search-to-load
     centre entity, SVG graph with pointer-drag pan, wheel + two-finger pinch
     zoom clamped 25–400% with a live `%` indicator, node click re-centres,
-    timeline slider 2005–present with "Viewing data from: <year>", empty state
-    "No connections found for this time period" + guidance.
+    `onPointerCancel` cleanup, timeline slider 2005–present with "Viewing data
+    from: <year>", empty state "No connections found for this time period" +
+    guidance.
   - `pages/GraphExplorationPage.tsx` rewritten on `ExploreGraph`;
     `pages/graph-exploration.css` refreshed; search page links to the view.
   - `services/api.ts`: `getExploreGraph` + types replace the `any` stub.
@@ -39,37 +42,45 @@ Built on `master` from baseline `59a8670`. Verified against the real running app
     route (`/graph/explore`, and equally `/politician/:id`) request assets from
     the route path, which nginx fell through to index.html — the app never
     booted on deep links. Story 1.2's live checks passed only because they
-    entered at `/` and clicked through.
+    entered at `/` and clicked through. The app uses HashRouter, so the live
+    route is `/#/graph/explore`.
 
-## Verification
+## Verification & AC Proof
 
-Automated: `mvn test` **31/31 green** (new `GraphServiceImplTest` ×3 against
-real Neo4j 5.20 Testcontainer — shape, dates, 404/400; new `GraphControllerTest`
-×1 — response contract). `npm run build` clean.
+| ID | Implementation (file:line) | Executed Test / Command | Observed Result |
+| --- | --- | --- | --- |
+| FR-4 pan | `ExploreGraph.tsx` handlePointerMove | Playwright drag (18-check script) | PASS — transform translate changes on drag |
+| FR-4 zoom bounds | `ExploreGraph.tsx` MIN_K/MAX_K, zoomAround | Playwright wheel ×30 in / ×60 out | PASS — indicator clamps at 400% and 25% |
+| FR-4 zoom smoothness/labels | `explore-graph.css` paint-order stroke labels | Playwright + visual | PASS — labels readable at 25–400% |
+| FR-4 node centre | `ExploreGraph.tsx` centerOnNode | Playwright node click | PASS — transform re-centres |
+| FR-4 >50 connections perf | radial layout, single SVG | — | NOT VERIFIED — seed max is 37 nodes (Wes Streeting) |
+| FR-5 timeline range | `ExploreGraph.tsx` TIMELINE_START_YEAR=2005 | Playwright slider min/max | PASS — 2005–2026 |
+| FR-5 timeline filter | `visibleEdgeKeys` year filter | Playwright 2010/2020/present | PASS — 0 edges at 2010/2020, 10 at present |
+| FR-5 selected date | `.explore-timeline label` | Playwright text check | PASS — "Viewing data from: 2026" |
+| FR-5 empty timeframe | `.explore-empty` overlay | Playwright at 2010 | PASS — exact message + guidance |
+| UX-DR1 pan/zoom | same as FR-4 rows | Playwright | PASS |
+| UX-DR3 timeline feedback | edge set + label update | Playwright | PASS |
+| UX-DR4 mobile | `touch-action: none`, pointer pinch, 2rem slider | Playwright 375px viewport | PASS — graph renders, slider 32px, touch-action none; true two-finger pinch NOT VERIFIED (Playwright cannot synthesise it) |
+| INV-1 public info only | explore returns only seeded public register/parliament data | Live API response inspection | PASS |
+| Failure 404/400 | `GraphServiceImpl` | `GraphServiceImplTest` (Testcontainers) | PASS — 31/31 `mvn test` green |
 
-Live (Playwright, 18/18 passed) against the seeded stack:
+Commands: `DOCKER_HOST=unix:///var/run/docker.sock mvn test` → 31/31 green;
+`npm run build` → clean; Playwright `check.mjs` → 18/18 on the seeded stack;
+stack torn down with `docker compose down`.
 
-| Check | Result |
-| --- | --- |
-| Search-page link reaches the exploration view | PASS |
-| Graph renders for seeded MP (Angela Rayner) — 11 circles | PASS |
-| Zoom indicator starts at 100% | PASS |
-| Wheel zoom in (→149%) and out | PASS |
-| Zoom clamps at 400% and 25% | PASS |
-| Drag pans (transform changes) | PASS |
-| Node click re-centres view | PASS |
-| Timeline to 2010 → empty state + exact message | PASS |
-| 0 edges visible in 2010 / 2020; all 10 at present | PASS |
-| Selected year shown near slider | PASS |
-| Mobile (375px): graph renders, slider ≥32px, `touch-action: none` | PASS |
+## Review
 
-**NOT VERIFIED:**
-- FR-4 ">50 connections render without lag" — the 1.1 seed's largest graph is
-  37 nodes (Wes Streeting); pan/zoom mechanics verified, scale not.
-- Mobile pinch-zoom gesture — implemented via pointer tracking (two-finger
-  distance ratio) and `touch-action: none`, but Playwright cannot synthesise a
-  true two-finger pinch; single-finger pan and tap-without-zoom logic covered
-  by the pointer code path.
+- Level: **medium** (unspecified → default). Reviewer target: none available in
+  this harness — ran inline as a documented fallback (two passes over the diff
+  since baseline, including untracked files), not an independent reviewer.
+- Verdict: clean after one fix.
+- Fix applied: `ExploreGraph.tsx` — added `onPointerCancel` so an interrupted
+  gesture cannot leave a stale pointer in the pan/pinch map (would corrupt
+  subsequent single-finger pans). Re-verified: build clean, Playwright 18/18.
+- Rejected findings: none.
+- Coverage: all changed files reviewed; callers checked — no other consumer of
+  the removed `exploreGraph` stub; `GraphController`'s other endpoints are
+  untouched stubs owned by Stories 2.2/2.3.
 
 ## Rulings
 

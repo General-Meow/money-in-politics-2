@@ -300,6 +300,7 @@ export function ExploreGraph() {
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
               onPointerLeave={handlePointerUp}
             >
               <g transform={`translate(${view.tx} ${view.ty}) scale(${view.k})`}>
