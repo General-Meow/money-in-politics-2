@@ -1,0 +1,58 @@
+# The Web of Politics — agreed epics, in build order.
+# Source: planning-artifacts/epics.md v1.2 (approved 2026-06-16) + Decision 2026-12-28:
+# Epic 1 first with a thin real-data seed folded into its opening story; epics 2–6 wait on
+# that foundation; the rest of Epic 6 weaves in as we go.
+# Table order is build order. `id` is permanent, never reused.
+
+[[epic]]
+id = 1
+slug = "epic-citizen-explorer-foundation"
+title = "Citizen Explorer Foundation"
+description = "Any citizen can find who gave to their MP and see their basic connections — on a seed of real politician and donor data from day one."
+covers = ["FR-1", "FR-2", "FR-3", "UX-DR1", "UX-DR2", "UX-DR4"]
+okrs = []
+
+[[epic]]
+id = 2
+slug = "epic-journalist-investigation-toolkit"
+title = "Journalist Investigation Toolkit"
+description = "Journalists and researchers explore the network in depth — pan/zoom graph, historical timeline, exports, pathfinding — and publish what they find."
+covers = ["FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-18", "FR-20", "FR-23", "UX-DR1", "UX-DR2", "UX-DR3", "UX-DR4"]
+okrs = []
+after = [{ epic = 1, needs = "the citizen explorer foundation: politician search, detail pages, and quick graph on seeded real data" }]
+
+[[epic]]
+id = 3
+slug = "epic-voting-analysis-influence-scoring"
+title = "Voting Analysis & Influence Scoring"
+description = "Users compare politicians' votes across issues, see donor alignment percentages, and rank politicians by influence score."
+covers = ["FR-9", "FR-10", "FR-13", "FR-21", "UX-DR4"]
+okrs = []
+after = [{ epic = 1, needs = "politician detail pages and seeded donor data to hang voting analysis on" }]
+
+[[epic]]
+id = 4
+slug = "epic-entity-detail-pages-relationship-timeline"
+title = "Entity Detail Pages & Relationship Timeline"
+description = "Every connected entity gets a deep-dive profile, and relationships get a timeline showing how they formed, persisted, and dissolved."
+covers = ["FR-11", "FR-12", "UX-DR1", "UX-DR4"]
+okrs = []
+after = [{ epic = 1, needs = "seeded entities and connections to build detail pages from" }]
+
+[[epic]]
+id = 5
+slug = "epic-community-engagement-system"
+title = "Community Engagement System"
+description = "Citizens submit missing connections and moderators validate them against trusted sources, so the map fills in honestly."
+covers = ["FR-15", "FR-16", "UX-DR5", "UX-DR6"]
+okrs = []
+after = [{ epic = 1, needs = "entity search the submission form's selectors use" }]
+
+[[epic]]
+id = 6
+slug = "epic-platform-quality-accessibility"
+title = "Platform Quality & Accessibility"
+description = "The platform is fast, GDPR-compliant, accessible, and operationally honest — with data pipelines that stay honest and historical data that loads in batches."
+covers = ["FR-14", "NFR-1", "NFR-2", "NFR-3", "NFR-4", "NFR-5", "NFR-6", "NFR-7", "NFR-8", "NFR-9", "NFR-10", "NFR-11", "NFR-12", "NFR-13", "UX-DR4"]
+okrs = []
+after = [{ epic = 1, needs = "the seeded real-data path the quality work protects and scales" }]
