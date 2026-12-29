@@ -245,8 +245,115 @@ export async function getVotingRecords(politicianId: string): Promise<VotingReco
   return response.json();
 }
 
-export async function getDonorAlignment(politicianId: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/voting/alignment/${politicianId}`);
+/** Story 3.2 (FR-10): donor alignment analysis — a labelled proxy. */
+export interface DonorAlignmentRow {
+  donorId: string;
+  donorName: string;
+  /** Attributed party name; null when attribution could not be resolved. */
+  partyName: string | null;
+  totalAmount: number | null;
+  /** True when no recorded position exists (unattributed or no shared vote). */
+  noRecordedPosition: boolean;
+  alignmentPercentage: number | null;
+  sharedVotes: number;
+  matchedVotes: number;
+}
+
+export interface DonorAlignmentTopic {
+  topic: string;
+  alignmentPercentage: number;
+  sharedVotes: number;
+}
+
+export interface DonorAlignmentResponse {
+  politicianId: string;
+  politicianName: string;
+  /** False when the politician has no voting data. */
+  computable: boolean;
+  overallAlignmentPercentage: number | null;
+  divisionsAnalysed: number;
+  divisionsExcluded: number;
+  exclusionReason: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  donorsWithoutRecordedPosition: number;
+  /** Positioned donors first (alignment desc), no-position donors last. */
+  donors: DonorAlignmentRow[];
+  topics: DonorAlignmentTopic[];
+}
+
+/**
+ * Story 3.2 (FR-10): donor alignment for one politician. `minDonationAmount`
+ * implements the threshold filter: 0 (All), 5000 (Significant), 20000 (Major).
+ */
+export async function getDonorAlignment(
+  politicianId: string,
+  minDonationAmount: number
+): Promise<DonorAlignmentResponse> {
+  const response = await fetch(
+    `${API_BASE}/voting/alignment/${encodeURIComponent(politicianId)}` +
+      `?minDonationAmount=${minDonationAmount}`
+  );
+  if (!response.ok) {
+    throw new Error(`Donor alignment lookup failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
+/** Story 3.2 (FR-21): side-by-side voting comparison of 2-5 politicians. */
+export interface ComparisonPolitician {
+  id: string;
+  name: string;
+  party: string | null;
+  constituency: string | null;
+}
+
+export interface ComparisonRow {
+  divisionId: number;
+  title: string;
+  topic: string | null;
+  voteDate: string | null;
+  /** Politician id -> AYE/NO/ABSENT; absent when that MP has no vote here. */
+  outcomes: Record<string, string>;
+  /** True when two or more selected votes disagree. */
+  divergent: boolean;
+}
+
+export interface ComparisonBloc {
+  politicianIdA: string;
+  politicianNameA: string;
+  politicianIdB: string;
+  politicianNameB: string;
+  identicalPercentage: number;
+}
+
+export interface ComparisonOutlier {
+  politicianId: string;
+  politicianName: string;
+  differingPercentage: number;
+}
+
+export interface VotingComparisonResponse {
+  politicians: ComparisonPolitician[];
+  issueCategory: string | null;
+  rows: ComparisonRow[];
+  blocs: ComparisonBloc[];
+  outliers: ComparisonOutlier[];
+}
+
+export async function getVotingComparison(
+  politicianIds: string[],
+  issueCategory: string | null
+): Promise<VotingComparisonResponse> {
+  const params = new URLSearchParams();
+  politicianIds.forEach((id) => params.append('politicianIds', id));
+  if (issueCategory) {
+    params.set('issueCategory', issueCategory);
+  }
+  const response = await fetch(`${API_BASE}/voting/compare?${params.toString()}`);
+  if (!response.ok) {
+    throw new Error(`Vote comparison failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 

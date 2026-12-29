@@ -1,0 +1,235 @@
+/* Story 3.2: donor alignment section (FR-10, UX-DR4). */
+
+.alignment-section {
+  margin: 1.5rem 0;
+}
+
+.alignment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.alignment-header h2 {
+  margin: 0;
+}
+
+.alignment-threshold {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.alignment-threshold select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.alignment-uncomputable {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d8d8d8;
+  border-radius: 6px;
+  background: #f2f2f2;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+/* UX-DR4: large tappable card on every breakpoint. */
+.alignment-metric-card {
+  margin: 0.9rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.alignment-overall {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.alignment-overall-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.alignment-overall-caption {
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.alignment-coverage {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.alignment-exclusion {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: #8a6d1a;
+  background: #fdf6e3;
+  border: 1px solid #e8d9a0;
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+}
+
+.alignment-high-banner {
+  margin: 0.9rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a5d6a7;
+  border-left: 4px solid #2e7d32;
+  border-radius: 8px;
+  background: #f1f8f1;
+}
+
+.alignment-high-title {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+.alignment-high-topic {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.alignment-proxy-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  color: #666;
+}
+
+.alignment-breakdown-toggle {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.alignment-breakdown-toggle:hover {
+  background: #f0f0f0;
+}
+
+.alignment-breakdown {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e3e3e3;
+}
+
+.alignment-donor-summary {
+  font-size: 0.85rem;
+  color: #555;
+  margin: 0 0 0.6rem;
+}
+
+.alignment-donor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.alignment-donor-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.9rem;
+}
+
+.alignment-donor-row:last-child {
+  border-bottom: none;
+}
+
+.alignment-donor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alignment-donor-party {
+  color: #777;
+  font-size: 0.8rem;
+}
+
+.alignment-donor-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.alignment-donor-bar-track {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 4px;
+  background: #e6e6e6;
+  overflow: hidden;
+  min-width: 4rem;
+}
+
+.alignment-donor-bar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #4a6fa5;
+}
+
+.alignment-donor-pct {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.6rem;
+  text-align: right;
+}
+
+.alignment-donor-shared {
+  color: #777;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.alignment-no-position-label {
+  color: #8a6d1a;
+  background: #fdf6e3;
+  border: 1px solid #e8d9a0;
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.78rem;
+  justify-self: start;
+}
+
+.alignment-no-position {
+  font-size: 1rem;
+  color: #555;
+}
+
+/* ---------- Mobile (<768px, UX-DR4): stacked tappable cards ---------- */
+
+@media (max-width: 768px) {
+  .alignment-overall-number {
+    font-size: 1.8rem;
+  }
+
+  .alignment-donor-row {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .alignment-donor-stats {
+    flex-wrap: wrap;
+  }
+}

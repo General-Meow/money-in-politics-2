@@ -1,6 +1,8 @@
 package com.moneyinpolitics.webofpolitics.service;
 
+import com.moneyinpolitics.webofpolitics.dto.DonorAlignment;
 import com.moneyinpolitics.webofpolitics.dto.PoliticianInfluenceScore;
+import com.moneyinpolitics.webofpolitics.dto.VotingComparison;
 import com.moneyinpolitics.webofpolitics.dto.VotingRecordResponse;
 import java.util.List;
 
@@ -32,4 +34,23 @@ public interface VotingService {
    *     unknown
    */
   PoliticianInfluenceScore getInfluenceScore(String politicianId);
+
+  /**
+   * Donor alignment analysis (FR-10, Story 3.2): the proxy alignment of the politician's votes
+   * against the party positions of their donors, filtered to donors at or above {@code
+   * minDonationAmount}.
+   *
+   * @throws org.springframework.web.server.ResponseStatusException 404 when the politician is
+   *     unknown
+   */
+  DonorAlignment getDonorAlignment(String politicianId, double minDonationAmount);
+
+  /**
+   * Side-by-side voting comparison of the selected politicians (FR-21, Story 3.2), optionally
+   * restricted to one topic.
+   *
+   * @throws org.springframework.web.server.ResponseStatusException 400 for an empty or oversized
+   *     selection, 404 when any politician is unknown
+   */
+  VotingComparison getVotingComparison(List<String> politicianIds, String topicFilter);
 }

@@ -64,8 +64,9 @@ export function PoliticianSearchPage() {
         </p>
         <p className="search-subtitle">
           Journalists and researchers:{' '}
-          <Link to="/graph/explore">explore the network graph</Link> or{' '}
-          <Link to="/influence">see the influence rankings</Link>.
+          <Link to="/graph/explore">explore the network graph</Link>,{' '}
+          <Link to="/influence">see the influence rankings</Link>, or{' '}
+          <Link to="/compare">compare voting patterns</Link>.
         </p>
       </header>
 

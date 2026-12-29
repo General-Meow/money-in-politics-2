@@ -1,10 +1,11 @@
 package com.moneyinpolitics.webofpolitics.controller;
 
+import com.moneyinpolitics.webofpolitics.dto.DonorAlignment;
 import com.moneyinpolitics.webofpolitics.dto.PoliticianInfluenceScore;
+import com.moneyinpolitics.webofpolitics.dto.VotingComparison;
 import com.moneyinpolitics.webofpolitics.dto.VotingRecordResponse;
 import com.moneyinpolitics.webofpolitics.service.VotingService;
 import java.util.List;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Voting Analysis Controller — voting records (FR-9), donor alignment (FR-10) and influence
- * rankings (FR-13). The alignment endpoint remains a scaffold until Story 3.2 is built.
+ * Voting Analysis Controller — voting records (FR-9), donor alignment and comparison (FR-10/FR-21,
+ * Story 3.2) and influence rankings (FR-13).
  *
  * <p>No {@code @CrossOrigin} here: the global CORS config ({@code
  * WebofPoliticsApplication.corsConfigurer}) allows credentials and must not be overridden by a
@@ -35,17 +36,22 @@ public class VotingAnalysisController {
     return votingService.getVotingRecord(politicianId);
   }
 
+  /** Story 3.2 (FR-21) — side-by-side voting comparison of 2-5 politicians. */
   @GetMapping("/compare")
-  public ResponseEntity<?> compareVotingPatterns(
+  public VotingComparison compareVotingPatterns(
       @RequestParam String[] politicianIds, @RequestParam(required = false) String issueCategory) {
-    // Story 3.2 — Compare Politicians' Votes Across Issues
-    return ResponseEntity.ok("{\"status\": \"comparison ready\"}");
+    return votingService.getVotingComparison(List.of(politicianIds), issueCategory);
   }
 
+  /**
+   * Story 3.2 (FR-10) — donor alignment analysis. {@code minDonationAmount} implements the
+   * threshold filter: 0 (All), 5000 (Significant), 20000 (Major).
+   */
   @GetMapping("/alignment/{politicianId}")
-  public ResponseEntity<?> getDonorAlignment(@PathVariable String politicianId) {
-    // Story 3.2 — Donor Alignment Percentages (80% threshold)
-    return ResponseEntity.ok("{\"status\": \"alignment data ready\"}");
+  public DonorAlignment getDonorAlignment(
+      @PathVariable String politicianId,
+      @RequestParam(defaultValue = "0") double minDonationAmount) {
+    return votingService.getDonorAlignment(politicianId, minDonationAmount);
   }
 
   /** Story 3.3 (FR-13) — every politician ranked by combined influence score. */

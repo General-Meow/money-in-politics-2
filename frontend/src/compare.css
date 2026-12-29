@@ -1,0 +1,363 @@
+/* Story 3.2: vote comparison page (FR-21, UX-DR4). */
+
+/* politician.css is not loaded on this route; mirror the shared classes. */
+.compare-page .back-link {
+  display: inline-block;
+  color: var(--color-primary);
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.compare-page .status-message {
+  padding: 1rem;
+  color: #6b7280;
+}
+
+.compare-page .status-message.error {
+  color: var(--color-danger);
+}
+
+.compare-page .empty-note {
+  color: #6b7280;
+  padding: 0.75rem 0;
+}
+
+.compare-page .source-note {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 0.75rem;
+}
+
+.compare-page .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.compare-page .entity-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: #eef1f6;
+  color: #445;
+}
+
+.compare-page {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.compare-header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.compare-subtitle {
+  color: #555;
+  font-size: 0.95rem;
+  margin-top: 0;
+}
+
+.compare-search {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.compare-search input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.compare-search button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.compare-results {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.compare-result {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.compare-result:hover {
+  background: #f0f4fa;
+}
+
+.compare-result.selected {
+  border-color: #4a6fa5;
+  background: #e8f0fa;
+}
+
+.compare-result:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.compare-result-name {
+  font-weight: 600;
+}
+
+.compare-result-constituency {
+  color: #777;
+  font-size: 0.78rem;
+}
+
+.compare-selection {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #4a6fa5;
+  border-radius: 999px;
+  background: #e8f0fa;
+  font-size: 0.85rem;
+}
+
+.compare-chip button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+}
+
+.compare-prompt {
+  color: #8a6d1a;
+  background: #fdf6e3;
+  border: 1px solid #e8d9a0;
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.compare-topic-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.compare-topic-filter select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.compare-bloc-flag {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #a5d6a7;
+  border-left: 4px solid #2e7d32;
+  border-radius: 8px;
+  background: #f1f8f1;
+  font-size: 0.9rem;
+}
+
+.compare-outlier-flag {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #e0b0b0;
+  border-left: 4px solid #8a1f1f;
+  border-radius: 8px;
+  background: #fdeeee;
+  font-size: 0.9rem;
+}
+
+.compare-matrix-scroll {
+  overflow-x: auto;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+}
+
+.compare-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.compare-matrix thead th {
+  position: sticky;
+  top: 0;
+  background: #f5f5f5;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #ddd;
+  vertical-align: bottom;
+}
+
+.compare-col-link {
+  color: #1a4b8c;
+  text-decoration: none;
+  font-weight: 600;
+  display: block;
+}
+
+.compare-col-party {
+  font-size: 0.75rem;
+  color: #777;
+  font-weight: 400;
+}
+
+.compare-matrix tbody td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: top;
+}
+
+.compare-row-divergent {
+  background: #fff8e6;
+}
+
+.compare-division-title {
+  display: block;
+}
+
+.compare-division-meta {
+  font-size: 0.75rem;
+  color: #777;
+}
+
+.compare-division-topic {
+  background: #eef1f6;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+}
+
+.compare-outcome-cell {
+  text-align: center;
+}
+
+.compare-outcome {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  line-height: 1.5rem;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.compare-aye {
+  background: #e3f2e3;
+  color: #2e7d32;
+}
+
+.compare-no {
+  background: #fdeeee;
+  color: #8a1f1f;
+}
+
+.compare-absent {
+  background: #eceff1;
+  color: #546e7a;
+}
+
+.compare-none {
+  color: #bbb;
+}
+
+/* UX-DR4: vertical accordion per politician. */
+.compare-accordion {
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.compare-accordion-section {
+  border-bottom: 1px solid #e9e9e9;
+}
+
+.compare-accordion-section:last-child {
+  border-bottom: none;
+}
+
+.compare-accordion-section summary {
+  padding: 0.7rem 0.9rem;
+  background: #f5f5f5;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compare-result-party {
+  font-weight: 400;
+  color: #777;
+  font-size: 0.8rem;
+}
+
+.compare-accordion-votes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.compare-accordion-votes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid #f5f5f5;
+  font-size: 0.85rem;
+}
+
+.compare-accordion-votes li.divergent {
+  background: #fff8e6;
+}
+
+.compare-accordion-division {
+  flex: 1;
+}
+
+.compare-accordion-date {
+  color: #777;
+  font-size: 0.75rem;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .compare-topic-filter {
+    margin-left: 0;
+  }
+}

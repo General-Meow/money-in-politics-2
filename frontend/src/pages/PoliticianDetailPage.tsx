@@ -10,6 +10,7 @@ import {
 import './politician.css';
 import { ConnectionGraph } from '../components/ConnectionGraph';
 import { VotingRecordSection } from '../components/VotingRecordSection';
+import { DonorAlignmentSection } from '../components/DonorAlignmentSection';
 import { InfluenceScoreWidget } from '../components/InfluenceScoreWidget';
 
 const PAGE_SIZE = 15; // within the 10-20 items-per-page bound (AC4)
@@ -218,6 +219,11 @@ export function PoliticianDetailPage() {
           section remounts (fresh data, collapsed) when navigating between
           politicians. */}
       <VotingRecordSection key={id} politicianId={id!} />
+
+      {/* Story 3.2 (FR-10): donor alignment analysis — proxy alignment against
+          donors' attributed parties, threshold filter, 80%+ banners, breakdown.
+          Keyed by id so it refetches per politician. */}
+      <DonorAlignmentSection key={`alignment-${id}`} politicianId={id!} />
 
       <section className="top-donors" aria-label="Top donors">
         <h2>Top donors</h2>

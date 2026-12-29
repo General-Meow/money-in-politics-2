@@ -5,6 +5,7 @@ import { GraphExplorationPage } from './pages/GraphExplorationPage';
 import { EntityDetailPage } from './pages/EntityDetailPage';
 import { CommunitySubmissionsPage } from './pages/CommunitySubmissionsPage';
 import { InfluenceRankingsPage } from './pages/InfluenceRankingsPage';
+import { ComparePoliticiansPage } from './pages/ComparePoliticiansPage';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
 
         {/* Voting Analysis & Influence Scoring - Epic 3 */}
         <Route path="/influence" element={<InfluenceRankingsPage />} />
+        <Route path="/compare" element={<ComparePoliticiansPage />} />
       </Routes>
     </div>
   );
