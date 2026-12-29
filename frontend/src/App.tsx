@@ -4,6 +4,7 @@ import { PoliticianDetailPage } from './pages/PoliticianDetailPage';
 import { GraphExplorationPage } from './pages/GraphExplorationPage';
 import { EntityDetailPage } from './pages/EntityDetailPage';
 import { CommunitySubmissionsPage } from './pages/CommunitySubmissionsPage';
+import { InfluenceRankingsPage } from './pages/InfluenceRankingsPage';
 
 function App() {
   return (
@@ -21,6 +22,9 @@ function App() {
         
         {/* Community Engagement System - Epic 5 */}
         <Route path="/community/submissions" element={<CommunitySubmissionsPage />} />
+
+        {/* Voting Analysis & Influence Scoring - Epic 3 */}
+        <Route path="/influence" element={<InfluenceRankingsPage />} />
       </Routes>
     </div>
   );

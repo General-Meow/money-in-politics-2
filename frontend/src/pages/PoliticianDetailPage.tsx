@@ -10,6 +10,7 @@ import {
 import './politician.css';
 import { ConnectionGraph } from '../components/ConnectionGraph';
 import { VotingRecordSection } from '../components/VotingRecordSection';
+import { InfluenceScoreWidget } from '../components/InfluenceScoreWidget';
 
 const PAGE_SIZE = 15; // within the 10-20 items-per-page bound (AC4)
 
@@ -166,6 +167,11 @@ export function PoliticianDetailPage() {
           )}
         </p>
       </header>
+
+      {/* Story 3.3 (FR-13): influence score widget near the top of the page —
+          combined score, sub-score gauges, explanation, breakdown and the
+          >80 concentration alert. Keyed by id so it refetches per politician. */}
+      <InfluenceScoreWidget key={`influence-${id}`} politicianId={id!} />
 
       {/* FR-2 summary: total, unique donors, date range. Renders above the
           donor list on every breakpoint (source order = mobile order). */}

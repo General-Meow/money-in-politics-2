@@ -250,8 +250,59 @@ export async function getDonorAlignment(politicianId: string): Promise<any> {
   return response.json();
 }
 
-export async function getInfluenceRankings(): Promise<any> {
+/** Story 3.3 (FR-13): influence score for one politician, with breakdown. */
+export interface InfluenceDonorShare {
+  donorId: string;
+  donorName: string;
+  /** Mapped entity type: COMPANY, INDIVIDUAL, POLITICAL_PARTY or DONOR. */
+  entityType: string;
+  totalAmount: number | null;
+  /** Share of the politician's total donations, 0–100. */
+  percentage: number;
+}
+
+export interface InfluenceRelationshipCount {
+  /** Relationship category: "donor", "party" or "family". */
+  relationshipType: string;
+  count: number;
+}
+
+export interface PoliticianInfluenceScore {
+  id: string;
+  name: string;
+  party: string | null;
+  constituency: string | null;
+  /** Null when insufficientData is true. */
+  donorConcentrationScore: number | null;
+  /** Null when insufficientData is true. */
+  connectionDiversityScore: number | null;
+  /** Null when insufficientData is true. */
+  combinedInfluenceScore: number | null;
+  /** True when the politician has no donations or no connections. */
+  insufficientData: boolean;
+  /** Top 5 donors with their share of total donations (breakdown). */
+  topDonors: InfluenceDonorShare[] | null;
+  /** Distinct-entity count per relationship type (breakdown). */
+  relationshipTypeCounts: InfluenceRelationshipCount[] | null;
+  totalDonationsReceived: number | null;
+  uniqueDonorCount: number | null;
+}
+
+/** Story 3.3 (FR-13): every politician ranked by combined influence score. */
+export async function getInfluenceRankings(): Promise<PoliticianInfluenceScore[]> {
   const response = await fetch(`${API_BASE}/voting/influence`);
+  if (!response.ok) {
+    throw new Error(`Influence rankings lookup failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
+/** Story 3.3 (FR-13): one politician's influence score with breakdown. */
+export async function getInfluenceScore(politicianId: string): Promise<PoliticianInfluenceScore> {
+  const response = await fetch(`${API_BASE}/voting/influence/${encodeURIComponent(politicianId)}`);
+  if (!response.ok) {
+    throw new Error(`Influence score lookup failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 
