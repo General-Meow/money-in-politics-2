@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getPoliticianConnections, ConnectionGraphData, ConnectionNode } from '../services/api';
 import './connection-graph.css';
 
@@ -90,6 +91,24 @@ export function ConnectionGraph({ politicianId }: { politicianId: string }) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   const pressTimer = useRef<number | null>(null);
+  // Set when a long-press fired its tooltip, so the following click event
+  // does not also navigate (mobile tap opens the entity page, FR-11).
+  const longPressFired = useRef(false);
+  const navigate = useNavigate();
+
+  /** Entity detail page URL for a connection node (FR-11 reachability). */
+  const entityUrlFor = (node: ConnectionNode): string =>
+    `/entity/${node.entityType.toLowerCase()}/${encodeURIComponent(node.entityId)}`;
+
+  /** Navigate to a node's entity page, carrying breadcrumb context. */
+  const openEntity = (node: ConnectionNode) => {
+    navigate(entityUrlFor(node), {
+      state: {
+        fromPoliticianId: politicianId,
+        fromPoliticianName: data?.centerEntityName,
+      },
+    });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -211,8 +230,15 @@ export function ConnectionGraph({ politicianId }: { politicianId: string }) {
   };
 
   const handleLongPressStart = (node: ConnectionNode) => {
+    // Reset any stale guard from a previous long-press that ended without a
+    // click (e.g. the finger dragged off the button), so the next tap is not
+    // silently swallowed.
+    longPressFired.current = false;
     if (pressTimer.current) window.clearTimeout(pressTimer.current);
-    pressTimer.current = window.setTimeout(() => setTooltipNode(node), 500);
+    pressTimer.current = window.setTimeout(() => {
+      longPressFired.current = true;
+      setTooltipNode(node);
+    }, 500);
   };
 
   const handleLongPressEnd = () => {
@@ -313,7 +339,14 @@ export function ConnectionGraph({ politicianId }: { politicianId: string }) {
                 key={node.entityId}
                 type="button"
                 className="graph-mobile-icon"
-                aria-label={`${node.name} — ${labelOf(node)} (${entityLabel(node.entityType)})`}
+                aria-label={`${node.name} — ${labelOf(node)} (${entityLabel(node.entityType)}). Open entity profile.`}
+                onClick={() => {
+                  if (longPressFired.current) {
+                    longPressFired.current = false;
+                    return;
+                  }
+                  openEntity(node);
+                }}
                 onPointerDown={() => handleLongPressStart(node)}
                 onPointerUp={handleLongPressEnd}
                 onPointerLeave={handleLongPressEnd}
@@ -395,14 +428,25 @@ export function ConnectionGraph({ politicianId }: { politicianId: string }) {
                       fill={COLORS[categoryOf(node)]}
                       onClick={() => centerOnNode(pos)}
                     />
-                    <text
-                      x={pos.x}
-                      y={pos.y + 44}
-                      textAnchor="middle"
-                      className="graph-node-label"
+                    {/* FR-11: the node label is the link to the entity page. */}
+                    <a
+                      href={entityUrlFor(node)}
+                      className="graph-node-link"
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                        event.preventDefault();
+                        openEntity(node);
+                      }}
                     >
-                      {node.name}
-                    </text>
+                      <text
+                        x={pos.x}
+                        y={pos.y + 44}
+                        textAnchor="middle"
+                        className="graph-node-label"
+                      >
+                        {node.name}
+                      </text>
+                    </a>
                   </g>
                 );
               })}

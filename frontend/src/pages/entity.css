@@ -1,0 +1,180 @@
+/* Story 4.1 (FR-11): entity detail page styles. Mobile adaptation below
+   768px per UX-DR4. */
+
+.entity-detail-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.entity-breadcrumbs {
+  font-size: 0.85rem;
+  color: var(--color-muted, #6b7280);
+  margin-bottom: 1rem;
+}
+
+.entity-breadcrumbs a {
+  color: var(--color-primary, #1d4ed8);
+  text-decoration: none;
+}
+
+.entity-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.entity-header h1 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.6rem;
+}
+
+.entity-detail-key {
+  color: var(--color-muted, #6b7280);
+  margin: 0;
+}
+
+.entity-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.badge-company {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.badge-individual {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.badge-political_party,
+.badge-political-party {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-lobbying_firm,
+.badge-lobbying-firm {
+  background: #fdf2f8;
+  color: #be185d;
+}
+
+.badge-donor {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.entity-section {
+  margin-top: 1.75rem;
+}
+
+.entity-section h2,
+.entity-attribution h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.entity-connections-summary {
+  color: var(--color-muted, #6b7280);
+  margin-bottom: 0.5rem;
+}
+
+.entity-connections-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.entity-connections-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.entity-connections-list a {
+  color: var(--color-dark, #1f2937);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.entity-connections-list a:hover {
+  color: var(--color-primary, #1d4ed8);
+  text-decoration: underline;
+}
+
+.entity-connection-type {
+  font-size: 0.78rem;
+  color: var(--color-muted, #6b7280);
+  white-space: nowrap;
+}
+
+.entity-external-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.entity-external-links a {
+  color: var(--color-primary, #1d4ed8);
+}
+
+.entity-attribution {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  color: var(--color-muted, #6b7280);
+}
+
+.entity-not-found h1 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.entity-home-link {
+  color: var(--color-primary, #1d4ed8);
+}
+
+.empty-note {
+  color: var(--color-muted, #6b7280);
+}
+
+/* UX-DR4: touch-friendly adaptation below 768px. */
+@media (max-width: 768px) {
+  .entity-detail-page {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .entity-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .entity-connections-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    /* Tap targets at least 44px tall for touch (UX-DR4). */
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .entity-breadcrumbs {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+}

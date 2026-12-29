@@ -196,3 +196,13 @@
 .graph-mobile-see-all:hover {
   background: #eff6ff;
 }
+
+/* Story 4.1 (FR-11): node labels link to the entity detail page. */
+.graph-svg .graph-node-link {
+  cursor: pointer;
+}
+
+.graph-svg .graph-node-link:hover .graph-node-label {
+  text-decoration: underline;
+  font-weight: 700;
+}

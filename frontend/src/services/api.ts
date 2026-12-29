@@ -100,6 +100,58 @@ export async function getPoliticianConnections(id: string): Promise<ConnectionGr
   return response.json();
 }
 
+/** Story 4.1 (FR-11): one external resource linked from an entity profile. */
+export interface ExternalLink {
+  label: string;
+  url: string;
+}
+
+/** Story 4.1 (FR-11): a connection from an entity to another entity. */
+export interface EntityConnectionInfo {
+  entityId: string;
+  entityName: string | null;
+  /** POLITICIAN or POLITICAL_PARTY. */
+  entityType: string;
+  /** "donation" or "party_affiliation". */
+  relationshipType: string;
+}
+
+/** Story 4.1 (FR-11): the entity detail page profile surface. */
+export interface EntityProfile {
+  entityId: string;
+  name: string;
+  /** Badge code: COMPANY, INDIVIDUAL, POLITICAL_PARTY, LOBBYING_FIRM or DONOR. */
+  entityType: string;
+  /** Raw Electoral Commission donor status, when present. */
+  donorStatus: string | null;
+  /** Source attribution for the displayed information. */
+  source: string | null;
+  /** When the attributed source data was fetched (ISO timestamp). */
+  sourceFetchedAt: string | null;
+  externalLinks: ExternalLink[];
+  connections: EntityConnectionInfo[];
+}
+
+/**
+ * Story 4.1 (FR-11): fetch one connected entity's profile. Resolves to null
+ * when the entity does not exist (the page shows a not-found state).
+ */
+export async function getEntityProfile(
+  entityType: string,
+  id: string,
+): Promise<EntityProfile | null> {
+  const response = await fetch(
+    `${API_BASE}/entities/profile/${encodeURIComponent(entityType)}/${encodeURIComponent(id)}`,
+  );
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Entity profile lookup failed (HTTP ${response.status})`);
+  }
+  return response.json();
+}
+
 export async function getPoliticianDonations(id: string, page: number, size: number): Promise<DonationsPage> {
   const response = await fetch(
     `${API_BASE}/politicians/${encodeURIComponent(id)}/donations?page=${page}&size=${size}`

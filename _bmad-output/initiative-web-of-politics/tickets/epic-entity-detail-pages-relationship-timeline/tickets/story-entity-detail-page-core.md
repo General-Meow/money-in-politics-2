@@ -71,3 +71,4 @@ at 375px the page adapts.
 
 - Risk rationale: medium — a new page surface over existing seeded entities; wrong output misinforms, but no external dependency.
 - Assumption: entity profiles come from the seeded entity graph and `EntityProfileRepository`; the builder extends the existing scaffolding (`EntityDetailsController`, `EntityDetailPage.tsx`) rather than starting a new surface.
+- EntityService.getEntityProfile backed by Neo4j (id-keyed lookup, entityType segment informational); getEntityConnections implemented; getRelationshipTimeline throws UnsupportedOperationException until story 4.3.

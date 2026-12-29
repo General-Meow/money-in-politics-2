@@ -240,6 +240,10 @@ export function PoliticianDetailPage() {
                   <h3 className="donor-name">
                     <Link
                       to={`/entity/${donor.entityType.toLowerCase()}/${encodeURIComponent(donor.donorId)}`}
+                      state={{
+                        fromPoliticianId: politician.id,
+                        fromPoliticianName: politician.summary.name,
+                      }}
                       className="donor-link"
                     >
                       {donor.donorName}
