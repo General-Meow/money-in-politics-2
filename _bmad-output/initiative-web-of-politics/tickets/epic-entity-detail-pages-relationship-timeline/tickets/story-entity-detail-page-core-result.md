@@ -87,10 +87,33 @@ page's top-donor links carry breadcrumb state. `api.ts` gains
 
 ## Follow-ups noted (not actioned)
 
-- Platform bug: every backend error (400/404) surfaces as 403 with an empty
-  body because the ERROR dispatch to `/error` is blocked by
-  `SecurityConfig.anyRequest().authenticated()`; affects all endpoints, not
-  just this story. One-line fix: permit `/error` in SecurityConfig (that file
-  has 14 pre-existing checkstyle violations, cleanup-ticket owned).
+- ~~Platform bug: every backend error (400/404) surfaces as 403~~ — **FIXED**
+  in a follow-up commit (see below); the seed provenance gap remains.
 - Seed gap: donor nodes created by `upsertDonation` lack `source`/`fetchedAt`
   (`SeedGraphRepository.upsertDonation`); workarounded in the service.
+
+## Platform fix included: error statuses no longer masked as 403
+
+User approved including the fix during story closeout.
+
+- **Change:** `SecurityConfig.securityFilterChain` now permits `/error`
+  alongside `/api/**`. Spring MVC forwards every error response through the
+  ERROR dispatch to `/error`; with that path behind
+  `anyRequest().authenticated()` the security filter chain replaced the
+  original status with a 403 and an empty body. `SecurityConfig` was also
+  brought fully checkstyle-clean (it carried 14 pre-existing violations and
+  this edit touches it).
+- **Live proof (real symptom seam):** before the fix,
+  `curl :8080/api/politicians/mp-nope` → 403 (old container); after rebuild,
+  → **404**. Same for `/api/entities/profile/company/<unknown>` (403 → 404),
+  including through the nginx proxy on :3000. Known endpoints unchanged:
+  `/api/politicians/mp-4504` → 200, `/api/entities/profile/...` → 200,
+  `/health` → 200.
+- **Test note:** no automated regression test added — MockMvc never performs
+  the container-level ERROR dispatch (`ResponseStatusExceptionResolver`
+  short-circuits), so any such test would pass vacuously with or without the
+  fix; a draft `@WebMvcTest` was removed for that reason. The live
+  before/after above is the proof. Full backend suite re-run after the
+  change: see commit message.
+- **Commit:** second commit on `master` after `e039c64` (see git log for the
+  exact SHA).
