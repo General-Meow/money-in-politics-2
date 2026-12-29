@@ -53,6 +53,6 @@ id = 6
 slug = "epic-platform-quality-accessibility"
 title = "Platform Quality & Accessibility"
 description = "The platform is fast, GDPR-compliant, accessible, and operationally honest — with data pipelines that stay honest and historical data that loads in batches."
-covers = ["FR-14", "NFR-1", "NFR-2", "NFR-3", "NFR-4", "NFR-5", "NFR-6", "NFR-7", "NFR-8", "NFR-9", "NFR-10", "NFR-11", "NFR-12", "NFR-13", "UX-DR4"]
+covers = ["FR-14", "FR-22", "NFR-1", "NFR-2", "NFR-3", "NFR-4", "NFR-5", "NFR-6", "NFR-7", "NFR-8", "NFR-9", "NFR-10", "NFR-11", "NFR-12", "NFR-13", "UX-DR4"]
 okrs = []
 after = [{ epic = 1, needs = "the seeded real-data path the quality work protects and scales" }]

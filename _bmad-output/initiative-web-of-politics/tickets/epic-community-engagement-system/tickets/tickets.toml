@@ -1,0 +1,62 @@
+# Epic 5 entries — build order; `id` is permanent, never reused.
+# next_id = 5
+
+[[entry]]
+id = 1
+type = "story"
+title = "Citizens submit a missing connection and get a tracking ID"
+description = "A citizen fills a submission form — two searchable entity selectors, relationship type, required evidence — with clear validation, and a valid submission is stored and answered with a tracking ID."
+verify = "On the live app, submit a valid connection with evidence and receive a tracking ID; submitting with a missing required field shows a validation message and stores nothing."
+covers = ["FR-15", "UX-DR5"]
+okrs = []
+invariants = ["INV-1"]
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/CommunityController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/CommunityService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/CommunitySubmissionRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ConnectionSubmission.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/SubmissionDTO.java", "frontend/src/pages/CommunitySubmissionsPage.tsx", "frontend/src/services/api.ts"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Moderators see pending submissions with flagged context"
+description = "A moderator opens the moderation queue and sees pending submissions with ID, timestamp, suggested relationship type, entities, evidence summary, a pending counter, and why flagged items were flagged."
+verify = "On the live app, with submissions in the queue, the list shows each submission's key fields and pending count; a community-flagged item shows its flag context; an empty queue shows an empty state."
+covers = ["FR-16", "UX-DR6"]
+okrs = []
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "low"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/CommunityController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/CommunityService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/CommunitySubmissionRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ReviewResult.java", "frontend/src/pages/CommunitySubmissionsPage.tsx", "frontend/src/services/api.ts"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Moderators validate or reject submissions with recorded decisions"
+description = "A moderator validates a submission — the connection enters the map with submitter credit and source attribution — or rejects it with a required reason; every decision is recorded with who and when."
+verify = "On the live app, validating a submission creates the connection with credit and attribution; rejecting without a reason is refused; a decided submission refuses a second decision; the decision log shows who decided and when."
+covers = ["FR-16"]
+okrs = []
+invariants = ["INV-1"]
+after = [2]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/CommunityController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/CommunityService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ReviewDecision.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ReviewResult.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/CommunitySubmissionRepository.java", "frontend/src/pages/CommunitySubmissionsPage.tsx", "frontend/src/services/api.ts"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Moderators run automated source checks against trusted UK sources"
+description = "A moderator runs a source check on a submission; the platform queries Parliament.uk, the Electoral Commission, and Companies House — official APIs first — and returns confirmed / unconfirmed / no-match with links, logging source, date, and who checked."
+verify = "On the live app, running a source check on a submission returns an outcome with source links; the check is logged with date and moderator; a down source reports an incomplete check rather than a guess."
+covers = ["FR-16"]
+okrs = []
+invariants = ["INV-1", "INV-2"]
+after = [3]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/config/ScrapingConfig.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/ScrapingService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/EcDonationsClient.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/SourceStatus.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/ValidationLogRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/CommunityController.java", "frontend/src/services/api.ts"]
+refine = true

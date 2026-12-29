@@ -1,6 +1,7 @@
 # Team development rules — committed; apply to every developer on the project.
-# Targets the dev family:
-#   bmad-agent-dev   (Amelia — interactive builds; [agent] surface)
+# Targets the dev family plus the product owner (sizing is set at refinement):
+#   bmad-agent-po    (Sofia — sets `size` when a story is refined; [agent] surface)
+#   bmad-agent-dev   (Amelia — interactive builds; reads `size`; [agent] surface)
 #   bmad-build       (deprecated; explicit invocation only; [workflow] surface)
 #   bmad-build-auto  (drives bmad-loop automated dev sessions; [workflow] surface)
 # Each entry carries both surfaces because targets split across them; --check
@@ -19,6 +20,34 @@ persistent_facts = [
 [rules.workflow]
 persistent_facts = [
     "TDD on every story: before implementation, write unit tests first and confirm the story has a verifiable spec — draft a quick spec with observable acceptance criteria and verification cases if none exists. Write implementation only after tests and spec exist; a story is not built until its tests pass against the implementation.",
+]
+
+[[rules]]
+id = "story-size"
+match = ["bmad-agent-po", "bmad-agent-dev", "bmad-build", "bmad-build-auto"]
+
+[rules.agent]
+persistent_facts = [
+    "Story size: every refined story carries `size` in its frontmatter — `small`, `medium`, `large`, or `very-large` — set when the story is refined; size grows with complexity and amount of work: small = mechanical, single-surface, quick to verify; medium = one feature across backend and frontend; large = a new capability with external integration or multiple surfaces; very-large = multi-session, multi-service work. When building a story, set the model's thinking level from its size: small → thinking off; medium → thinking low; large or very-large → thinking medium.",
+]
+
+[rules.workflow]
+persistent_facts = [
+    "Story size: every refined story carries `size` in its frontmatter — `small`, `medium`, `large`, or `very-large` — set when the story is refined; size grows with complexity and amount of work: small = mechanical, single-surface, quick to verify; medium = one feature across backend and frontend; large = a new capability with external integration or multiple surfaces; very-large = multi-session, multi-service work. When building a story, set the model's thinking level from its size: small → thinking off; medium → thinking low; large or very-large → thinking medium.",
+]
+
+[[rules]]
+id = "story-max-size-medium"
+match = ["bmad-agent-po", "bmad-agent-dev", "bmad-build", "bmad-build-auto"]
+
+[rules.agent]
+persistent_facts = [
+    "No refined story may carry size `large` or `very-large`: when work is judged large or very-large, split it into smaller stories each sized `small` or `medium` before refinement — large/very-large is a slicing signal, never a valid story size.",
+]
+
+[rules.workflow]
+persistent_facts = [
+    "No refined story may carry size `large` or `very-large`: when work is judged large or very-large, split it into smaller stories each sized `small` or `medium` before refinement — large/very-large is a slicing signal, never a valid story size.",
 ]
 
 [[rules]]

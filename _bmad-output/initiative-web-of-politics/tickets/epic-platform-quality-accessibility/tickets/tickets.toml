@@ -1,5 +1,5 @@
 # Epic 6 entries — build order; `id` is permanent, never reused.
-# next_id = 2
+# next_id = 9
 
 [[entry]]
 id = 1
@@ -14,4 +14,109 @@ after = ["epic-citizen-explorer-foundation"]
 hitl = false
 risk = "medium"
 context = ["backend-java/graph-core/pom.xml", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/SeedLoader.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/impl/GraphServiceImpl.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/impl/VotingServiceImpl.java"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Historical donations from 2005 load in batches"
+description = "A sysadmin loads the historical dataset (2005–present) in chunks with progress showing batches completed and remaining; every batch success or failure lands in a transaction log, and re-runs never duplicate."
+verify = "On the seeded stack, a batch load of a historical fixture shows progress per batch; the transaction log records each batch; re-running the load adds no duplicates."
+covers = ["FR-22"]
+okrs = []
+invariants = []
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/SeedLoader.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/DonationRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/PoliticianRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ProcessedData.java"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Historical records validate before they merge or export"
+description = "Imported historical records pass schema, duplicate, and type-consistency checks before merging; validated records merge with deduplication and a quality report (score, warnings, excluded records) gates export."
+verify = "On the seeded stack, a fixture with malformed and duplicate records merges only the valid ones; the quality report lists excluded records with reasons; an export of unvalidated data is refused."
+covers = ["NFR-8"]
+okrs = []
+invariants = []
+after = [2]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/DataValidationResult.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ProcessedData.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/ValidationLogRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/DonationRepository.java"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Ingestion falls back gracefully when a government source fails"
+description = "When a source rate-limits or changes schema, ingestion serves cached data within TTL with a notice, tries alternate access methods, logs which source failed and why, and degrades to flagged partial data rather than failing."
+verify = "On the seeded stack with a stubbed source, a rate-limit response serves cached data with a notice; a schema mismatch triggers the fallback chain and a failure log; with no fallback, partial data is served flagged."
+covers = ["NFR-6", "NFR-7"]
+okrs = []
+invariants = ["INV-2"]
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/config/ScrapingConfig.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/ScrapingService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/ScrapingPipelineRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/ScrapeResult.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/EcDonationsClient.java"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Pipeline health is visible and ingestion failures alert"
+description = "Operators see per-source success/failure counts and last-successful-run time; sustained ingestion failure raises alerts with source, error type, and window; with no alert channel configured, failures stay logged and visible."
+verify = "On the seeded stack, the health endpoint shows per-source metrics and last-success time; a stubbed failing source past threshold raises an alert record; the failure is visible without alerting configured."
+covers = ["NFR-6"]
+okrs = []
+invariants = []
+after = [4]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/HealthController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/PipelineHealthStatus.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/ScrapingPipelineRepository.java", "backend-java/graph-core/src/main/resources/application-prod.properties"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The platform holds performance and responsive usability at historical scale"
+description = "On the 2005–present dataset, queries and graph renders hold response times with indexes and caching and large exports stream; every built surface stays responsive, touch-friendly, and usable across mobile, tablet, and desktop."
+verify = "On the seeded stack at historical scale, search and graph queries meet their response times, a >50k-record export streams with progress, and at 375px/768px/desktop the built surfaces adapt with touch targets ≥44×48."
+covers = ["NFR-1", "NFR-2", "NFR-4", "NFR-5", "FR-14", "UX-DR4"]
+okrs = []
+invariants = []
+after = [2]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/config/RedisConfig.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/config/Neo4jConfig.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/GraphController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/impl/GraphServiceImpl.java", "frontend/src/pages/PoliticianDetailPage.tsx", "frontend/src/pages/GraphExplorationPage.tsx"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "GDPR posture and a security scan gate the platform"
+description = "Only publicly disclosed information displays with a disclaimer, submissions require public-info-only terms with provenance, first-time visitors get cookie consent, and an OWASP ZAP scan gates the pipeline on critical/high findings."
+verify = "On the live app, no private contact details appear anywhere and the disclaimer shows; a submission requires the terms agreement; a first visit shows the consent banner; a critical scan finding blocks the pipeline gate."
+covers = ["NFR-3"]
+okrs = []
+invariants = ["INV-1"]
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/config/SecurityConfig.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/SecurityScanReport.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/CommunityController.java", "frontend/src/App.tsx", "frontend/index.html"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Backend and frontend Docker images build and run independently"
+description = "The backend and frontend each package into their own Docker image and compose runs each service independently; the packaging mostly exists, so this verifies it and closes gaps."
+verify = "From a clean checkout, both images build; docker compose up starts backend and frontend independently and each can be stopped alone; a broken image build fails loudly naming the service."
+covers = ["NFR-10", "NFR-11", "NFR-12", "NFR-13"]
+okrs = []
+invariants = []
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "low"
+context = ["docker-compose.yml", "docker/Dockerfile.backend", "docker/Dockerfile.frontend", "docker/nginx.conf", "backend-java/graph-core/pom.xml", "frontend/package.json"]
 refine = true

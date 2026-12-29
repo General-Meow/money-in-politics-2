@@ -1,0 +1,47 @@
+# Epic 4 entries — build order; `id` is permanent, never reused.
+# next_id = 4
+
+[[entry]]
+id = 1
+type = "story"
+title = "Journalists reach any entity's detail page from the graph"
+description = "Following a link from a graph node or relationship list lands on an entity detail page showing name, type badge, key details, source attribution, external links, and breadcrumbs — on real seeded data."
+verify = "On the live app, click a company or donor node in the graph and land on its detail page with attribution and external links; an unknown entity id shows a not-found state; at 375px the page adapts."
+covers = ["FR-11", "UX-DR4"]
+okrs = []
+invariants = ["INV-1"]
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/EntityDetailsController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/EntityService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/repository/EntityProfileRepository.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/EntityProfile.java", "frontend/src/pages/EntityDetailPage.tsx", "frontend/src/services/api.ts", "frontend/src/components/ConnectionGraph.tsx"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Researchers expand an entity's connections on its detail page"
+description = "An entity detail page lists its connected entities with relationship types; a company's view expands board seats, executive family ties, shared board seats, and party connections in a pan/zoom view."
+verify = "On the live app, open a seeded company's detail page, expand connections, and see board members and shared seats with pan/zoom; an entity with no connections shows an empty state."
+covers = ["FR-11", "UX-DR1"]
+okrs = []
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/EntityDetailsController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/EntityService.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/EntityConnection.java", "frontend/src/pages/EntityDetailPage.tsx", "frontend/src/components/ConnectionGraph.tsx", "frontend/src/services/api.ts"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Researchers see how an entity's relationships evolved over time"
+description = "An entity's relationship timeline shows each connection with start, end or Present, and duration, filterable by relationship type and date range, paginated, and stacked vertically on mobile."
+verify = "On the live app, open a seeded MP's relationship timeline: dated connections with duration render; the type and date-range filters narrow the list; more than 10 connections paginate; at 375px it is a vertical stack."
+covers = ["FR-12", "UX-DR4"]
+okrs = []
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/controller/EntityDetailsController.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/RelationshipTimeline.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/dto/TimelineData.java", "frontend/src/pages/EntityDetailPage.tsx", "frontend/src/services/api.ts"]
+refine = true
