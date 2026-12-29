@@ -21,6 +21,7 @@ public class SeedGraphRepository {
 
     public static final String SOURCE_PARLIAMENT = "parliament.uk member data (Members API)";
     public static final String SOURCE_EC_REGISTER = "Electoral Commission donations register";
+    public static final String SOURCE_COMMONS_VOTES = "Commons Votes API (commonsvotes-api.parliament.uk)";
 
     private final Driver driver;
 
@@ -39,6 +40,8 @@ public class SeedGraphRepository {
                     + "FOR (d:Donor) REQUIRE d.id IS UNIQUE");
             session.run("CREATE CONSTRAINT donation_ecref_unique IF NOT EXISTS "
                     + "FOR (don:Donation) REQUIRE don.ecRef IS UNIQUE");
+            session.run("CREATE CONSTRAINT vote_id_unique IF NOT EXISTS "
+                    + "FOR (v:Vote) REQUIRE v.id IS UNIQUE");
         }
     }
 
@@ -153,6 +156,44 @@ public class SeedGraphRepository {
         try (Session session = driver.session()) {
             session.run(cypher, params);
         }
+    }
+
+    /**
+     * Upsert one division vote by a politician and link it (Story 3.1).
+     *
+     * <p>Vote ids are per member + division, so re-runs update rather than
+     * duplicate. The topic is classified at seed time (see {@link VoteTopics}).
+     */
+    public void upsertVote(String politicianId, long memberId, long divisionId, String title,
+                           String topic, String outcome, LocalDate voteDate, Instant fetchedAt) {
+        java.util.Map<String, Object> params = new java.util.HashMap<>();
+        params.put("voteId", voteId(memberId, divisionId));
+        params.put("memberId", memberId);
+        params.put("divisionId", divisionId);
+        params.put("title", title == null ? "" : title);
+        params.put("topic", topic);
+        params.put("outcome", outcome);
+        params.put("date", voteDate == null ? null : voteDate.toString());
+        params.put("source", SOURCE_COMMONS_VOTES);
+        params.put("fetchedAt", fetchedAt.toString());
+        params.put("politicianId", politicianId);
+        try (Session session = driver.session()) {
+            session.run("""
+                    MERGE (v:Vote {id: $voteId})
+                    SET v.memberId = $memberId, v.divisionId = $divisionId,
+                        v.title = $title, v.topic = $topic, v.outcome = $outcome,
+                        v.voteDate = date($date),
+                        v.source = $source, v.fetchedAt = datetime($fetchedAt)
+                    WITH v
+                    MATCH (p:Politician {id: $politicianId})
+                    MERGE (p)-[:VOTED_IN]->(v)
+                    """, params);
+        }
+    }
+
+    /** Stable node id for a division vote: member + division. */
+    public static String voteId(long memberId, long divisionId) {
+        return "vote-" + memberId + "-" + divisionId;
     }
 
     /** Stable node id for an EC party name. */

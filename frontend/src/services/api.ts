@@ -214,8 +214,34 @@ export async function findPathBetween(
   return response.json();
 }
 
-export async function getVotingRecord(politicianId: string): Promise<any> {
-  const response = await fetch(`${API_BASE}/voting/records/${politicianId}`);
+/** Story 3.1: one division vote (FR-9). */
+export interface VotingRecordItem {
+  divisionId: number;
+  title: string;
+  /** Topic category classified at seed time from the division title. */
+  topic: string;
+  /** AYE, NO or ABSENT — the API's two booleans cannot distinguish No from Absent. */
+  outcome: 'AYE' | 'NO' | 'ABSENT';
+  voteDate: string | null;
+}
+
+/** Story 3.1: a politician's voting record with filter topics and provenance. */
+export interface VotingRecordResponse {
+  politicianId: string;
+  politicianName: string;
+  records: VotingRecordItem[];
+  /** Distinct topic categories present, for the filter dropdown. */
+  topics: string[];
+  total: number;
+  /** Date the Commons Votes API data was fetched during seeding (provenance). */
+  dataFetchedAt: string | null;
+}
+
+export async function getVotingRecords(politicianId: string): Promise<VotingRecordResponse> {
+  const response = await fetch(`${API_BASE}/voting/records/${encodeURIComponent(politicianId)}`);
+  if (!response.ok) {
+    throw new Error(`Voting record lookup failed (HTTP ${response.status})`);
+  }
   return response.json();
 }
 

@@ -9,6 +9,7 @@ import {
 } from '../services/api';
 import './politician.css';
 import { ConnectionGraph } from '../components/ConnectionGraph';
+import { VotingRecordSection } from '../components/VotingRecordSection';
 
 const PAGE_SIZE = 15; // within the 10-20 items-per-page bound (AC4)
 
@@ -205,6 +206,12 @@ export function PoliticianDetailPage() {
       <section aria-label="Connection graph">
         <ConnectionGraph politicianId={id!} />
       </section>
+
+      {/* Story 3.1 (FR-9): voting record seeded from the Commons Votes API,
+          filterable by issue/topic with absence counts. Keyed by id so the
+          section remounts (fresh data, collapsed) when navigating between
+          politicians. */}
+      <VotingRecordSection key={id} politicianId={id!} />
 
       <section className="top-donors" aria-label="Top donors">
         <h2>Top donors</h2>

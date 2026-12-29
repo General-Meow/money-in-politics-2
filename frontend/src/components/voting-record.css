@@ -1,0 +1,114 @@
+/* Story 3.1: voting record section (FR-9, UX-DR4). */
+
+.voting-record {
+  margin: 1.5rem 0;
+}
+
+.voting-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.vote-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.vote-filter select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.absence-note {
+  color: #8a6d1a;
+  background: #fdf6e3;
+  border: 1px solid #e8d9a0;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}
+
+/* UX-DR4: the table scrolls vertically while the header stays fixed. */
+.vote-table-scroll {
+  max-height: 24rem;
+  overflow-y: auto;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+}
+
+.vote-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.vote-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f5f5f5;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #ddd;
+  z-index: 1;
+}
+
+.vote-table tbody td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+.vote-title {
+  min-width: 16rem;
+}
+
+.topic-pill {
+  display: inline-block;
+  background: #eef2f7;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  color: #33475b;
+  white-space: nowrap;
+}
+
+.vote-outcome {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.outcome-aye {
+  color: #1a7f37;
+}
+
+.outcome-no {
+  color: #b42318;
+}
+
+.outcome-absent {
+  color: #667085;
+}
+
+.vote-date {
+  white-space: nowrap;
+  color: #555;
+}
+
+@media (max-width: 767px) {
+  .vote-table-scroll {
+    max-height: 20rem;
+  }
+
+  .vote-title {
+    min-width: 10rem;
+  }
+}

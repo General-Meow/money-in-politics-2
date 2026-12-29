@@ -27,6 +27,9 @@ public class SeedProperties {
     /** Electoral Commission donations register CSV export endpoint. */
     private String ecApiUrl = "https://search.electoralcommission.org.uk/api/csv/Donations";
 
+    /** Commons Votes API member-voting endpoint (Open Parliament Licence). */
+    private String votesApiUrl = "https://commonsvotes-api.parliament.uk/data/divisions.json/membervoting";
+
     /** Names of MPs to resolve from the Members API and seed. */
     private List<String> mpNames = List.of(
             "Wes Streeting",
@@ -46,6 +49,9 @@ public class SeedProperties {
     /** Maximum registered donations loaded per recipient (MP or party). */
     private int donationsPerRecipient = 60;
 
+    /** Maximum division votes loaded per MP (the API pages at 25; deeper history is paginated). */
+    private int maxVotesPerMp = 100;
+
     /** HTTP timeout for source fetches, in seconds. */
     private int httpTimeoutSeconds = 45;
 
@@ -61,6 +67,10 @@ public class SeedProperties {
     public void setPartyNames(List<String> partyNames) { this.partyNames = partyNames; }
     public int getDonationsPerRecipient() { return donationsPerRecipient; }
     public void setDonationsPerRecipient(int donationsPerRecipient) { this.donationsPerRecipient = donationsPerRecipient; }
+    public String getVotesApiUrl() { return votesApiUrl; }
+    public void setVotesApiUrl(String votesApiUrl) { this.votesApiUrl = votesApiUrl; }
+    public int getMaxVotesPerMp() { return maxVotesPerMp; }
+    public void setMaxVotesPerMp(int maxVotesPerMp) { this.maxVotesPerMp = maxVotesPerMp; }
     public int getHttpTimeoutSeconds() { return httpTimeoutSeconds; }
     public void setHttpTimeoutSeconds(int httpTimeoutSeconds) { this.httpTimeoutSeconds = httpTimeoutSeconds; }
 }

@@ -34,13 +34,16 @@ public class SeedLoader implements ApplicationRunner {
     private final SeedProperties properties;
     private final ParliamentMembersClient membersClient;
     private final EcDonationsClient ecClient;
+    private final CommonsVotesClient votesClient;
     private final SeedGraphRepository graph;
 
     public SeedLoader(SeedProperties properties, ParliamentMembersClient membersClient,
-                      EcDonationsClient ecClient, SeedGraphRepository graph) {
+                      EcDonationsClient ecClient, CommonsVotesClient votesClient,
+                      SeedGraphRepository graph) {
         this.properties = properties;
         this.membersClient = membersClient;
         this.ecClient = ecClient;
+        this.votesClient = votesClient;
         this.graph = graph;
     }
 
@@ -59,7 +62,8 @@ public class SeedLoader implements ApplicationRunner {
     }
 
     /** Result counters, exposed for tests and logging. */
-    public record SeedResult(int politicians, int parties, int donations, List<String> unresolved) {
+    public record SeedResult(int politicians, int parties, int donations, int votes,
+                             List<String> unresolved) {
     }
 
     public SeedResult load() throws Exception {
@@ -105,10 +109,40 @@ public class SeedLoader implements ApplicationRunner {
         }
         log.info("Seed: loaded {} registered donations from the Electoral Commission", donations);
 
-        SeedResult result = new SeedResult(resolved.size(), properties.getPartyNames().size(), donations, unresolved);
-        log.info("Seed complete: {} politicians, {} parties, {} donations, {} unresolved",
-                result.politicians(), result.parties(), result.donations(), unresolved);
+        // 4. Division votes from the Commons Votes API (Story 3.1, FR-9).
+        int votes = 0;
+        for (ParliamentMembersClient.MemberRecord member : resolved.values()) {
+            votes += loadVotesForMp(member, fetchedAt);
+        }
+        log.info("Seed: loaded {} division votes from the Commons Votes API", votes);
+
+        SeedResult result = new SeedResult(resolved.size(), properties.getPartyNames().size(),
+                donations, votes, unresolved);
+        log.info("Seed complete: {} politicians, {} parties, {} donations, {} votes, {} unresolved",
+                result.politicians(), result.parties(), result.donations(), result.votes(), unresolved);
         return result;
+    }
+
+    /**
+     * Division votes for one MP from the Commons Votes API, newest first,
+     * topic-classified at seed time. A failure for one MP is logged and
+     * skipped — voting data is additive and must not lose the donation seed.
+     */
+    private int loadVotesForMp(ParliamentMembersClient.MemberRecord member, Instant fetchedAt) {
+        try {
+            List<CommonsVotesClient.MemberVote> votes = votesClient.fetchMemberVotes(member.memberId());
+            int count = 0;
+            for (CommonsVotesClient.MemberVote vote : votes) {
+                graph.upsertVote("mp-" + member.memberId(), member.memberId(), vote.divisionId(),
+                        vote.title(), VoteTopics.classify(vote.title()), vote.outcome(),
+                        vote.date(), fetchedAt);
+                count++;
+            }
+            return count;
+        } catch (Exception e) {
+            log.warn("Seed: Commons Votes API failed for member {}: {}", member.memberId(), e.getMessage());
+            return 0;
+        }
     }
 
     /**
