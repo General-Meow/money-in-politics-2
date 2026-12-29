@@ -1,7 +1,7 @@
 ---
 title: "Journalists reach any entity's detail page from the graph"
 ticket: 1
-status: built
+status: done
 interactive: true
 review: "medium"
 baseline_revision: "9cdcfdfd2e57890956846851bfb6ff9553a472e5"
