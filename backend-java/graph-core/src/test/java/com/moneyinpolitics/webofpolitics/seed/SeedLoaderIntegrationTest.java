@@ -238,6 +238,18 @@ class SeedLoaderIntegrationTest {
               .get("n")
               .asLong();
       assertThat(donationsWithoutSource).isZero();
+
+      // every donor node carries source attribution and a fetch date too —
+      // donor nodes are created by the donation upsert (Story 4.1 follow-up).
+      Long donorsWithoutSource =
+          session
+              .run(
+                  "MATCH (d:Donor) WHERE d.source IS NULL OR d.fetchedAt IS NULL RETURN count(d)"
+                      + " AS n")
+              .single()
+              .get("n")
+              .asLong();
+      assertThat(donorsWithoutSource).isZero();
     }
   }
 

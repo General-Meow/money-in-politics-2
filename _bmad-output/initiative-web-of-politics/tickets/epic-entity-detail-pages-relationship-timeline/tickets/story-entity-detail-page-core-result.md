@@ -80,17 +80,25 @@ page's top-donor links carry breadcrumb state. `api.ts` gains
   403 instead of 404 until the platform fix lands.
 - Ruling: attribution falls back to the EC-register constant + donation
   provenance in the service instead of reformatting `SeedGraphRepository`
-  (108 pre-existing violations) to add `source`/`fetchedAt` to donor nodes -
+  (108 pre-existing violations) to add `source`/`fetchedAt` to donor nodes —
   all donor data originates from the EC register, so the fallback is honest;
   cost if wrong: a future non-EC donor source would need node-level
-  provenance in the seed.
+  provenance in the seed. *(Superseded at user request: the reformat and
+  node-level provenance landed in the seed-provenance follow-up commit; the
+  service fallback remains as a defensive path.)*
 
-## Follow-ups noted (not actioned)
+## Follow-ups noted
 
 - ~~Platform bug: every backend error (400/404) surfaces as 403~~ — **FIXED**
-  in a follow-up commit (see below); the seed provenance gap remains.
-- Seed gap: donor nodes created by `upsertDonation` lack `source`/`fetchedAt`
-  (`SeedGraphRepository.upsertDonation`); workarounded in the service.
+  in a follow-up commit (see below); see "Platform fix included".
+- ~~Seed gap: donor nodes created by `upsertDonation` lack `source`/`fetchedAt`~~
+  — **FIXED** in the seed-provenance follow-up commit: `SeedGraphRepository`
+  was brought fully checkstyle-clean (108 pre-existing violations → 0) and
+  `upsertDonation` now writes `d.source`/`d.fetchedAt` on the donor node.
+  Proven red→green via
+  `SeedLoaderIntegrationTest.seedLoadsRealFormatRecordsWithSourceAttributionAndFetchDate`
+  (donor-without-source count assertion). The service-side attribution
+  fallback in `EntityServiceImpl` stays as a defensive path.
 
 ## Platform fix included: error statuses no longer masked as 403
 
