@@ -77,3 +77,4 @@ fails `mvn validate` with the file and rule named.
   stays false). Test sources stay covered by the incremental rule when touched.
 - After landing: simplify the `java-style-checkstyle` fact in `_bmad/custom/rules.toml`
   — the "existing violations" clause becomes obsolete once the gate is real.
+- Progress 2026-12-29 (story 4.1 session): SecurityConfig.java (was 14 violations) and SeedGraphRepository.java (was 108) brought to 0 violations as side-fixes in commits 661b40e and f43efc0; remaining scope is the other ~67 violating files. Current clean-file list available via target/checkstyle-result.xml after mvn checkstyle:check.
