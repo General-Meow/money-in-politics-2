@@ -1,72 +1,53 @@
 # Session checkpoint — resume here
 
-> Checkpoint saved 2026-12-28 (end of day). **Safe to delete after the next session resumes.**
-> Branch: `master` · HEAD: `78631d8` · working tree: clean · Docker stack: stopped (`docker compose down`)
+> Checkpoint saved 2026-12-29 (Story 3.3 close). **Safe to delete after the next session resumes.**
+> Branch: `master` · HEAD: `db973a1` · working tree: has unrelated uncommitted changes (see below) · Docker stack: UP (backend + frontend + neo4j + postgres)
 
 ## Where we are
 
-**Epics 1 and 2 are `done`. Epic 3 is refined into three stories, and Story 3.1 is BUILT,
-verified, reviewed and committed** (`78631d8`, 20 files, prod +949 | tests +325). Ticket 3.1 is
-marked `built`. Full evidence and AC proof:
+**Epic 3.1 and 3.3 are `built`.** Story 3.3 (influence scores, FR-13/UX-DR4) was built, verified
+(mvn 60/60, Playwright live 21/21, frontend build clean), reviewed (medium, inline two-pass
+fallback; 1 finding fixed), and committed (`db973a1`, 19 files — bulk of the diff is the Google
+checkstyle reformat the new team rule requires on touched files). Full evidence:
+`_bmad-output/initiative-web-of-politics/tickets/epic-voting-analysis-influence-scoring/tickets/story-influence-scores-and-rankings-result.md`
 
-`_bmad-output/initiative-web-of-politics/tickets/epic-voting-analysis-influence-scoring/tickets/story-voting-records-and-topic-filter-result.md`
-
-What Story 3.1 delivered (all verified live on the seeded Docker stack, not just unit tests):
-
-- **Real voting seed**: `CommonsVotesClient` pulls each MP's divisions from the Commons Votes
-  API (`https://commonsvotes-api.parliament.uk/data/divisions.json/membervoting`, Open Parliament
-  Licence). The API caps a page at 25, so history is paged with `skip` — 100 most-recent votes
-  per MP (`app.seed.max-votes-per-mp`); 700 votes seeded live. `VoteTopics` classifies division
-  titles into the seven source topics + "Other" (space-padded short keywords: " private" never
-  matches a "vat" rule). Votes store as `(:Vote)-[:VOTED_IN]` with `outcome` resolved
-  AYE/NO/ABSENT from the API's two booleans, plus `source`/`fetchedAt` (INV-2). MERGE-idempotent.
-- **API**: `GET /api/voting/records/{politicianId}` → `VotingRecordResponse {records[], topics[],
-  total, dataFetchedAt}`, 404 for unknown ids. The conflicting `@CrossOrigin("*")` is gone
-  (global credentials CORS must not be overridden — same fix as Graph/Politician controllers).
-- **UI**: `VotingRecordSection` on the politician detail page — lazy-open "View Voting Record"
-  button, table (bill/division, topic pill, ✓/✗/⊘ + label, date), topic dropdown filter,
-  "Absent from X of Y votes on this topic" line, empty state, source note with fetch date;
-  mobile: sticky header over a vertically scrolling table (UX-DR4). Keyed by politician id so it
-  remounts fresh on navigation (fixed a stale open-state/stale-data bug found in the live check).
-- **Verification at close**: `mvn test` 47/47 (was 36), `npm run build` clean, Playwright live
-  16/16 — including route-intercepted fixtures for the absence line and empty state (the live
-  seed has no absences in 300 recent votes per MP, and every MP has votes). Medium review via the
-  inline two-pass fallback (no reviewer subagent in this harness): clean, zero findings.
-
-Epic 3 stories (all `refined: true`, in
-`_bmad-output/initiative-web-of-politics/tickets/epic-voting-analysis-influence-scoring/`):
+Story 3.3 delivered: combined influence score (donor concentration = top-5 donor share ×100;
+connection diversity = min(100, relTypes×20 + categories×10); combined = mean) for all seeded
+MPs; `GET /api/voting/influence` + `/influence/{id}`; `/#/influence` leaderboard with expandable
+breakdowns and the 4-band filter; detail-page widget with gauges, explanation, See Breakdown,
+>80 alert badge, insufficient-data state, mobile compact card. Insufficient-data MPs rank last
+with null scores.
 
 | Ref | Story | Status |
 | --- | --- | --- |
 | 3.1 | Citizens see how an MP votes, filterable by issue (FR-9, UX-DR4) | **built** |
-| 3.2 | Citizens compare votes and see donor alignment (FR-10, FR-21, FR-9, UX-DR4) | backlog — **one open question, see below** |
-| 3.3 | Researchers rank politicians by influence scores (FR-13, UX-DR4) | backlog — no open questions |
+| 3.2 | Citizens compare votes and see donor alignment (FR-10, FR-21, FR-9, UX-DR4) | refined — **John's ruling applied in working tree (uncommitted), see below** |
+| 3.3 | Researchers rank politicians by influence scores (FR-13, UX-DR4) | **built** |
 
-Epics 4–6 (`epic-entity-detail-pages-relationship-timeline`, `epic-community-engagement-system`,
-`epic-platform-quality-accessibility`) are still `refined: false` with no tickets.
+Epics 4–6: `epic-platform-quality-accessibility` now has a refined ticket (`story-checkstyle-cleanup`);
+`epic-entity-detail-pages-relationship-timeline` and `epic-community-engagement-system` still
+`refined: false`.
 
-## OPEN QUESTION blocking Story 3.2's alignment metric
+## UNCOMMITTED changes in the working tree (not mine — do not sweep into the next commit blindly)
 
-The source ACs (epics.md Story 3.2) assume donors hold a recorded position on each vote; public
-data does not record that. Story 3.2 as written uses a computable proxy, recorded as an
-**Assumption** in its ticket: a donor's position on a division = the majority outcome of that
-donor's attributed party's seeded MPs in that division; unattributed donors are excluded from the
-percentage and listed as "no recorded position". **Paul must confirm this (or send it to John,
-`bmad-agent-pm`, in a fresh chat) before 3.2 is built.** The comparison half (FR-21) does not
-depend on it. Story 3.3 has no open questions and can be built first if preferred.
+- `story-donor-alignment-and-comparison.md` — Story 3.2 ACs amended (strict-majority proxy refinement:
+  *other* seeded MPs of the donor's party, ties/coverage exclusions, labelled "no recorded position").
+  Looks like John's ruling landed; confirm with Paul before building 3.2.
+- `_bmad/custom/rules.toml` — two new team rules: `story-tdd` (tests first, every story) and
+  `java-style-checkstyle` (touched files must be checkstyle-clean, google_checks.xml).
+- `backend-java/graph-core/pom.xml` — maven-checkstyle-plugin wired (owned by the checkstyle-cleanup story).
+- `tickets/epic-platform-quality-accessibility/tickets/` — new checkstyle-cleanup story.
+- `_bmad-output/initiative-web-of-politics/handoff-john-story-3.2-donor-position.md` — handoff brief I wrote.
 
 ## Next steps on resume (in order)
 
-1. Push the two unpushed commits (Paul pushes by hand): `98e211d` (Refine Epic 3),
-   `78631d8` (Story 3.1). GitHub auth was fixed earlier in the day; confirm with
-   `ssh -T git@github.com` if anything looks odd.
-2. Settle the Story 3.2 donor-position question (above), then pick 3.2 or 3.3.
-3. Re-enter the dev agent BUILD route:
-   `uv run --no-cache "_bmad/scripts/render_skill.py" --project-root . --skill .agents/skills/bmad-agent-dev --require-version 2`
-4. Bring the stack up: `docker compose up --build -d` → http://localhost:3000. The backend
-   re-runs the seed on every start (idempotent, ~40–60 s hitting the live EC + Commons Votes
-   APIs); watch `docker compose logs backend` for "Seed complete". Neo4j data persists in the
-   volume across `down`/`up`.
+1. Paul pushes `db973a1` by hand (plus whatever he wants from the uncommitted set above).
+2. Story 3.2 is the only remaining Epic 3 story: confirm John's amended ACs are the settled spec,
+   then BUILD. Note the new `story-tdd` rule applies: write the failing unit tests first.
+3. The checkstyle-cleanup story (Epic 6) is refined and unblocked — candidate next build;
+   it owns the pom gate binding and the ~3,100 existing violations.
+4. Stack is already UP; after any backend rebuild: `docker compose up --build -d backend` →
+   watch `docker compose logs backend` for "Seed complete" (~60 s hitting live EC + Commons Votes APIs).
 
 ## Key commands
 
@@ -83,9 +64,15 @@ depend on it. Story 3.3 has no open questions and can be built first if preferre
   `tickets.py mark` only resolves tickets, never container epics.
 - Memlog (Sofia's append-only log):
   `python3 .agents/skills/bmad-agent-po/scripts/memlog.py append --path _bmad-output/initiative-web-of-politics/.memlog.md --type event --text "…"`
-- Playwright live checks live in `/tmp/pwcheck` (`node voting-check.mjs` etc.). **/tmp is wiped
-  on reboot** — if gone: `mkdir /tmp/pwcheck && cd /tmp/pwcheck && npm install playwright &&
+- Playwright live checks live in `/tmp/pwcheck` (`voting-check.mjs`, `influence-check.mjs`).
+  **/tmp is wiped on reboot** — if gone: `mkdir /tmp/pwcheck && cd /tmp/pwcheck && npm install playwright &&
   npx playwright install chromium`, then rewrite the check script.
+- Checkstyle (team rule `java-style-checkstyle`): `mvn -f backend-java/graph-core/pom.xml checkstyle:check`
+  covers main sources only; for test sources use the Checkstyle 9.3 CLI with the plugin's
+  google_checks.xml (extract: `unzip -p ~/.m2/repository/com/puppycrawl/tools/checkstyle/9.3/checkstyle-9.3.jar
+  google_checks.xml > /tmp/google_checks.xml`). The pom's Spotless GJF 1.16 refuses JVM 25 —
+  format with standalone google-java-format 1.28 (jar at /tmp/gjf.jar after reboot) until the
+  checkstyle-cleanup story bumps it.
 
 ## Environment gotchas (verified, don't rediscover)
 
@@ -116,6 +103,15 @@ depend on it. Story 3.3 has no open questions and can be built first if preferre
   overfitting to this week's bills); section keyed by politician id.
 - Parked for Epic 3: voting-comparison and rankings CSV exports (epic Boundaries exclude voting
   export); per-vote absence reasons (the API publishes none).
+- Story 3.3 rulings (full list in its result file): concentration = top-5 donor share ×100;
+  diversity = min(100, relTypes×20 + categories×10); insufficient = no donations OR no
+  connections; diversity counts only the politician's own edges (party-path donations stay in
+  the donation overview); rankings at `/#/influence`.
+- Team rules (`_bmad/custom/rules.toml`, uncommitted): `story-tdd` — tests first on every story
+  (3.3 predated the rule; noted as a deviation in its result file); `java-style-checkstyle` —
+  every touched/created Java file must be checkstyle-clean (google_checks.xml).
+- Story 3.2 proxy: John's amended ACs (strict majority of the donor's party's *other* seeded
+  MPs; ties/coverage exclusions) sit uncommitted in the working tree — confirm before building.
 - Open question (all epics): `epics.md` defines no OKRs, so `Done when` checks bind to nothing;
   measured targets would need John (`bmad-agent-pm`) in a fresh chat.
 - Donation/seed model, 60-donation window, SNP exact name, party-donation surfacing: see
