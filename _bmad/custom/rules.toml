@@ -1,0 +1,36 @@
+# Team development rules — committed; apply to every developer on the project.
+# Targets the dev family:
+#   bmad-agent-dev   (Amelia — interactive builds; [agent] surface)
+#   bmad-build       (deprecated; explicit invocation only; [workflow] surface)
+#   bmad-build-auto  (drives bmad-loop automated dev sessions; [workflow] surface)
+# Each entry carries both surfaces because targets split across them; --check
+# reports the unused surface as an expected warning. Keep the two copies of
+# each fact in sync.
+
+[[rules]]
+id = "story-tdd"
+match = ["bmad-agent-dev", "bmad-build", "bmad-build-auto"]
+
+[rules.agent]
+persistent_facts = [
+    "TDD on every story: before implementation, write unit tests first and confirm the story has a verifiable spec — draft a quick spec with observable acceptance criteria and verification cases if none exists. Write implementation only after tests and spec exist; a story is not built until its tests pass against the implementation.",
+]
+
+[rules.workflow]
+persistent_facts = [
+    "TDD on every story: before implementation, write unit tests first and confirm the story has a verifiable spec — draft a quick spec with observable acceptance criteria and verification cases if none exists. Write implementation only after tests and spec exist; a story is not built until its tests pass against the implementation.",
+]
+
+[[rules]]
+id = "java-style-checkstyle"
+match = ["bmad-agent-dev", "bmad-build", "bmad-build-auto"]
+
+[rules.agent]
+persistent_facts = [
+    "Java style: all Java work follows Google checkstyle rules (google_checks.xml, wired in backend-java/graph-core/pom.xml). Pre-existing violations do not break the build and are owned by the cleanup ticket (_bmad-output/initiative-web-of-politics/tickets/epic-platform-quality-accessibility/tickets/story-checkstyle-cleanup.md) — but any file you edit or create must be checkstyle-clean before the story is built: run `mvn -f backend-java/graph-core/pom.xml checkstyle:check`, inspect target/checkstyle-result.xml, and fix every violation attributed to your touched files. Never introduce a new violation into a file you did not touch.",
+]
+
+[rules.workflow]
+persistent_facts = [
+    "Java style: all Java work follows Google checkstyle rules (google_checks.xml, wired in backend-java/graph-core/pom.xml). Pre-existing violations do not break the build and are owned by the cleanup ticket (_bmad-output/initiative-web-of-politics/tickets/epic-platform-quality-accessibility/tickets/story-checkstyle-cleanup.md) — but any file you edit or create must be checkstyle-clean before the story is built: run `mvn -f backend-java/graph-core/pom.xml checkstyle:check`, inspect target/checkstyle-result.xml, and fix every violation attributed to your touched files. Never introduce a new violation into a file you did not touch.",
+]

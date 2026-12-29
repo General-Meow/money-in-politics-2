@@ -239,6 +239,18 @@
                     </java>
                 </configuration>
             </plugin>
+
+            <!-- Checkstyle: Google style rules (team dev rule: _bmad/custom/rules.toml) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <configLocation>google_checks.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <linkXRef>false</linkXRef>
+                </configuration>
+            </plugin>
         </plugins>
         
         <finalName>${project.artifactId}</finalName>

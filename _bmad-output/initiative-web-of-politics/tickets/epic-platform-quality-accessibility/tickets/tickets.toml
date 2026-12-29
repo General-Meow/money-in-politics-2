@@ -1,0 +1,17 @@
+# Epic 6 entries — build order; `id` is permanent, never reused.
+# next_id = 2
+
+[[entry]]
+id = 1
+type = "story"
+title = "Java sources pass Google checkstyle, enforced as a build gate"
+description = "The Java codebase carries 3,117 warning-severity violations of Google's checkstyle rules across 77 files (~90% mechanical). This story does the cleanup pass — auto-format where possible, honest manual fixes for the remainder — and binds checkstyle to the build so any violation fails it."
+verify = "After the pass, `mvn -f backend-java/graph-core/pom.xml checkstyle:check` with warning severity reports 0 violations; `mvn test` is green with unchanged test count; a deliberately introduced violation fails `mvn validate` naming the file and rule."
+covers = ["NFR-11"]
+okrs = []
+invariants = []
+after = ["epic-citizen-explorer-foundation"]
+hitl = false
+risk = "medium"
+context = ["backend-java/graph-core/pom.xml", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/seed/SeedLoader.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/impl/GraphServiceImpl.java", "backend-java/graph-core/src/main/java/com/moneyinpolitics/webofpolitics/service/impl/VotingServiceImpl.java"]
+refine = true
